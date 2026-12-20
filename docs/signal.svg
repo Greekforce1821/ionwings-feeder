@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="282" viewBox="0 0 1200 282" role="img" aria-labelledby="title description">
+<metadata><![CDATA[
+#
+#                         __..----~~~~~~~~----..__
+#                   _..-''    __..----------..__  ``-.._
+#               _.-'     _.-''                ``-._   `-._
+#            .-'     _.-'                          `-._   '-.
+#           /__..---'                                  `---..__\
+#
+#
+#       ___ ___  _  _ __        _____ _  _  ___ ___
+#      |_ _/ _ \| \| |\ \      / /_ _| \| |/ __/ __|
+#       | | (_) | .` | \ \ /\ / / | || .` | (_ \__ \
+#      |___\___/|_|\_|  \_/\_/ |___|_|\_|\___|___/
+#
+#
+#              BEYOND THE HORIZON. BEYOND THE DATA.
+#                         THIS IS IONWINGS.
+#
+#                    https://ionwings.gr
+#
+#               Copyright (c) 2026 IonWings.
+#                     All rights reserved.
+#
+]]></metadata>
+<title id="title">From receiver to radar</title>
+<desc id="description">The local decoder writes aircraft.json. The Station Agent on the Pi signs the observations and sends them over HTTPS to IonWings.</desc>
+<style>
+@media (prefers-reduced-motion:no-preference) {
+  .sweep {animation:spin 10s linear infinite;transform-origin:1000px 101px}
+  .pulse {animation:travel 5s linear infinite}
+  .green {animation:blink 2.5s ease-in-out infinite}
+}
+@keyframes spin { to {transform:rotate(360deg)} }
+@keyframes travel { from {stroke-dashoffset:76} to {stroke-dashoffset:-164} }
+@keyframes blink { 0%,100% {opacity:.55} 50% {opacity:1} }
+</style>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#08172c"/><stop offset="1" stop-color="#10293e"/></linearGradient>
+  <linearGradient id="metal" x2="1" y2=".4"><stop stop-color="#effaff"/><stop offset=".6" stop-color="#739bb3"/><stop offset="1" stop-color="#34526d"/></linearGradient>
+  <linearGradient id="sweep"><stop stop-color="#23d8dc" stop-opacity="0"/><stop offset="1" stop-color="#58ffea" stop-opacity=".55"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#00b6be" stop-opacity=".23"/><stop offset="1" stop-color="#007caa" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M17 15v4m-2-2h4" fill="none" stroke="#396584" opacity=".34"/></pattern>
+  <g id="usb">
+    <path d="M0 0l24-11 21 9-25 12z" fill="#cae2ea"/>
+    <path d="M0 0l20 10v27L0 27Z" fill="#6990a7"/>
+    <path d="M20 10L45-2v27L20 37Z" fill="url(#metal)"/>
+    <path d="M24 13l17-8v6l-17 8zm0 11 17-8v6l-17 8z" fill="#051c30"/>
+  </g>
+  <g id="pad"><circle r="5" fill="#dfb17a"/><circle r="2.7" fill="#08172c"/></g>
+</defs>
+<rect width="1200" height="282" rx="18" fill="url(#sky)"/>
+<rect width="1200" height="282" fill="url(#grid)"/>
+<g fill="url(#halo)">
+<ellipse cx="200" cy="106" rx="160" ry="115"/><ellipse cx="600" cy="116" rx="173" ry="124"/><ellipse cx="1000" cy="106" rx="160" ry="116"/>
+</g>
+<g fill="none" stroke="#38617c" stroke-width="2">
+  <path d="M288 109H501M705 109H911"/>
+  <path d="M288 109H501M705 109H911" class="pulse" stroke="#66ebee" stroke-dasharray="14 106" stroke-linecap="round" stroke-width="3"/>
+  <path d="M493 102l9 7-9 7m410-14 9 7-9 7" stroke="#75f4e8" stroke-linejoin="round"/>
+</g>
+<g text-anchor="middle" fill="#83d7e6" font-family="Menlo,Consolas,monospace" font-size="17">
+  <text x="395" y="91">aircraft.json</text><text x="808" y="91">Signed HTTPS</text>
+</g>
+<!-- Antenna, receiver and coax -->
+<g transform="translate(200 0)">
+  <ellipse cy="157" rx="92" ry="13" fill="#041224" opacity=".7"/>
+  <path d="M-39 141c-78 3-37 47 21 12" fill="none" stroke="#41637c" stroke-width="6"/>
+  <ellipse cx="-39" cy="140" rx="24" ry="8" fill="#355979"/><ellipse cx="-39" cy="135" rx="24" ry="8" fill="#96b9d1"/>
+  <path d="M-46 136l4-60h6l4 60z" fill="url(#metal)"/>
+  <path d="M-39 99V34" stroke="#d4f7ff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M-45 102h12m-12 6h12" stroke="#508ca3" stroke-width="4"/>
+  <path d="M-53 40a26 26 0 0 0 0 32m28-32a26 26 0 0 1 0 32m-39-45a46 46 0 0 0 0 58m50-58a46 46 0 0 1 0 58" stroke="#5fe2e6" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M-8 128l58-28 39 17-58 30z" fill="url(#metal)"/>
+  <path d="M-8 128l39 19v18l-39-19z" fill="#668ba6"/><path d="M31 147l58-30v18l-58 30z" fill="#284e6e"/>
+  <path d="M11 132l45-22m-36 26 45-22m-36 26 45-22" stroke="#365673" stroke-width="3"/>
+  <path d="M7 144l-24 12" stroke="#e9ae69" stroke-width="10"/>
+  <circle cx="78" cy="132" r="3" fill="#4ff6ce" class="green"/>
+</g>
+<!-- Pi board -->
+<g transform="translate(600 105)">
+  <ellipse cy="55" rx="99" ry="13" fill="#041224" opacity=".8"/>
+  <path d="M-91 3v9l78 42 110-51v-8" fill="#0c534f"/>
+  <path d="M-91 3L16-48 97-5-13 46Z" fill="#188c81" stroke="#55cfc6" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M-61 8l17-8 33 17 26-12 19 10m-76-9 22 12-10 5 17 9 28-14M5-29l20 11-7 4 17 8" stroke="#64ddbc" fill="none" opacity=".7"/>
+  <use xlink:href="#pad" x="-76" y="3"/><use xlink:href="#pad" x="-12" y="35"/><use xlink:href="#pad" x="16" y="-40"/>
+  <path d="M-65-5l68-33v-7l-68 33z" fill="#041424"/>
+  <path d="M-65-11L3-44" stroke="#ffc276" stroke-width="8" stroke-dasharray="2 3"/>
+  <path d="M-34-4l29-14 28 14-29 15z" fill="url(#metal)" stroke="#073545" stroke-width="3"/>
+  <path d="M-52 7l12-6 14 8-12 6zm66-27 13-6 12 7-13 6z" fill="#06253a"/>
+  <use xlink:href="#usb" x="48" y="-40"/><use xlink:href="#usb" x="24" y="-28"/>
+  <path d="M-78 10l12-6 16 8-12 7z" fill="#adc8d5"/><path d="M-78 10l16 9v8l-16-9z" fill="#133b55" stroke="#6c92ab" stroke-width="2"/>
+  <circle cx="-29" cy="26" r="3.5" fill="#97ffc4" class="green"/>
+  <circle cx="-37" cy="22" r="2.8" fill="#ffb584"/>
+</g>
+<!-- Radar scope -->
+<g stroke="#40909d" fill="none">
+  <circle cx="1000" cy="101" r="74" fill="#092539" stroke="#7ee0ea" stroke-width="2"/>
+  <circle cx="1000" cy="101" r="68" stroke-dasharray="2 8.68" stroke-width="6"/>
+  <circle cx="1000" cy="101" r="48"/><circle cx="1000" cy="101" r="24"/>
+  <path d="M1000 27v148m-74-74h148" stroke-dasharray="2 4"/>
+</g>
+<g class="sweep">
+  <path d="M1000 101l-3-69A69 69 0 0 1 1065 78Z" fill="url(#sweep)"/>
+  <path d="M1000 101l65-23" stroke="#7fffea" stroke-width="2"/>
+</g>
+<g fill="#a5fbf7"><circle cx="1000" cy="101" r="4"/><circle cx="969" cy="131" r="4"/><circle cx="1026" cy="121" r="3"/>
+<path transform="translate(1026 69) rotate(37)" d="M0-15Q2-14 2-6V-3L14 5V8L2 4V10L6 13V15L0 14L-6 15V13L-2 10V4L-14 8V5L-2-3V-6Q-2-14 0-15Z"/>
+</g>
+<g text-anchor="middle" font-family="Inter,Helvetica,Arial,sans-serif">
+  <g font-size="25" font-weight="700" fill="#ecfaff">
+    <text x="200" y="219">ADS-B decoder</text><text x="600" y="219">Station Agent</text><text x="1000" y="219">IonWings</text>
+  </g>
+  <g font-size="18" fill="#afc7d8">
+    <text x="200" y="249">readsb or dump1090-fa</text><text x="600" y="249">Raspberry Pi</text><text x="1000" y="249">Network radar</text>
+  </g>
+</g>
+</svg>

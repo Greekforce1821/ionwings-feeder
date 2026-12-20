@@ -23,28 +23,28 @@
 #
 -->
 
-![IonWings Feeder - ADS-B receiver software for Raspberry Pi](docs/feeder.svg)
+![IonWings Feeder - an airliner climbs over a coastal ADS-B receiver at dusk](docs/feeder.svg)
 
 <p align="center">
-  <a href="https://github.com/Greekforce1821/ionwings-feeder/releases/latest/download/ionwings-feeder.zip"><strong>Download installer ZIP</strong></a>
-  &nbsp; · &nbsp; <a href="https://github.com/Greekforce1821/ionwings-feeder/releases/latest">Signed release</a>
-  &nbsp; · &nbsp; <a href="docs/wizard.md">Terminal walkthrough</a>
-  &nbsp; · &nbsp; <a href="docs/operations.md">Station help</a>
+  <a href="https://github.com/Greekforce1821/ionwings-feeder/releases/latest/download/ionwings-feeder.zip"><img src="docs/download.svg" width="31%" alt="Download installer ZIP"></a>
+  <a href="docs/wizard.md"><img src="docs/terminal.svg" width="31%" alt="CLI walkthrough"></a>
+  <a href="docs/operations.md"><img src="docs/support.svg" width="31%" alt="Station help"></a>
 </p>
 
-## Connect your receiver to IonWings
+<p align="center">
+  <strong>New station?</strong> <a href="#1-download-the-signed-package">Get the ZIP and verification files</a>
+  &nbsp; · &nbsp; <a href="https://github.com/Greekforce1821/ionwings-feeder/releases/latest">Latest signed release</a>
+</p>
 
-Already running **readsb** or **dump1090-fa**? The IonWings Agent reads your decoder's local aircraft data and sends signed observations to [IonWings Ground Station](https://station.ionwings.gr). Your existing decoder and third-party feeders keep their own configuration.
+## From your antenna to the network
 
-**First installation** · Start with the [four release files](#1-download-the-signed-package).
+Your Raspberry Pi can share the aircraft it hears with [IonWings Ground Station](https://station.ionwings.gr). The Agent reads `aircraft.json` from **readsb** or **dump1090-fa**, signs each upload and sends it over HTTPS. Your existing decoder and other feeders keep their settings.
 
-**Already feeding** · Go straight to [diagnostics, location changes and updates](docs/operations.md).
+![The decoder writes aircraft.json. The Station Agent on the Pi sends signed reports to IonWings network radar.](docs/signal.svg)
 
-[![The real IonWings installer welcome prompt with START typed in the terminal](docs/terminal/welcome.png)](docs/wizard.md)
+**Already feeding?** [Check your station](docs/operations.md#station-offline-or-authentication-failed) or [update your antenna position](docs/operations.md#moving-the-antenna). Use the ZIP only for a fresh installation.
 
-[See all eight terminal screens →](docs/wizard.md) · Captured from installer **v1.0.0-rc.4** with Agent **v0.1.4**. This build is a release candidate.
-
-### Before you start
+## Set up a new station
 
 | Have ready | What you need |
 | --- | --- |
@@ -111,6 +111,10 @@ From the extracted `ionwings-feeder` directory, review the [installation guide](
 ```sh
 sudo bash install.sh
 ```
+
+[![The real IonWings installer welcome prompt with START typed in the terminal](docs/terminal/welcome.png)](docs/wizard.md)
+
+[See all eight terminal screens →](docs/wizard.md) · Captured from installer **v1.0.0-rc.4** with Agent **v0.1.4**. This build is a release candidate.
 
 Enter `START` to begin. Follow the [eight prompts](docs/wizard.md), check the decoder directory and type `INSTALL` only when ready to activate. The installer checks dependencies, tests authentication and enables the service at boot.
 

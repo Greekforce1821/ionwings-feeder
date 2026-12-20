@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="64" viewBox="0 0 300 64" role="img" aria-label="CLI walkthrough">
+<metadata><![CDATA[
+#
+#                         __..----~~~~~~~~----..__
+#                   _..-''    __..----------..__  ``-.._
+#               _.-'     _.-''                ``-._   `-._
+#            .-'     _.-'                          `-._   '-.
+#           /__..---'                                  `---..__\
+#
+#
+#       ___ ___  _  _ __        _____ _  _  ___ ___
+#      |_ _/ _ \| \| |\ \      / /_ _| \| |/ __/ __|
+#       | | (_) | .` | \ \ /\ / / | || .` | (_ \__ \
+#      |___\___/|_|\_|  \_/\_/ |___|_|\_|\___|___/
+#
+#
+#              BEYOND THE HORIZON. BEYOND THE DATA.
+#                         THIS IS IONWINGS.
+#
+#                    https://ionwings.gr
+#
+#               Copyright (c) 2026 IonWings.
+#                     All rights reserved.
+#
+]]></metadata>
+<style>
+.compact {display:none}
+@media (max-width:180px) {
+  g, .full {display:none}
+  .compact {display:inline}
+}
+</style>
+<rect x="1" y="1" width="298" height="62" rx="12" fill="#0b2137" stroke="#33536e" stroke-width="2"/>
+<g transform="translate(39 32)" fill="none" stroke="#65e8ee" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><rect x="-14" y="-11" width="28" height="22" rx="4"/><path d="M-8-4l4 4-4 4m8 0h7"/></g>
+<text class="full" font-family="Inter,Helvetica,Arial,sans-serif" font-size="24" font-weight="700" text-anchor="middle" x="172" y="40" fill="#e6f4ff">CLI walkthrough</text>
+<text class="compact" text-anchor="middle" x="150" y="46" font-family="Helvetica,Arial,sans-serif" font-size="40" font-weight="700" fill="#e6f4ff">CLI guide</text>
+</svg>

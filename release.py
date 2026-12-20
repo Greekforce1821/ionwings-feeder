@@ -95,7 +95,7 @@ def prepare(version, pin):
 
 def check_header(name, data):
     # Documentation images keep the exact source signature in format-native metadata.
-    if name == "docs/feeder.svg":
+    if name in {"docs/feeder.svg", "docs/signal.svg", "docs/download.svg", "docs/terminal.svg", "docs/support.svg"}:
         metadata = b"<metadata><![CDATA[\n" + HEADER + b"]]></metadata>"
         require(data.startswith(b"<svg ") and data.partition(b"\n")[2].startswith(metadata),
                 "Missing IonWings signature in " + name)
