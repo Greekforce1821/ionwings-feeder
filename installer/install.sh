@@ -22,6 +22,8 @@
 #                     All rights reserved.
 #
 
+# Route antenna changes directly to the editor so they cannot trigger fresh installation or dependency changes.
+
 # Prepare missing prerequisites before starting the interactive wizard.
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

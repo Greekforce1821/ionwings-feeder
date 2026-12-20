@@ -22,6 +22,8 @@
 #                     All rights reserved.
 #
 
+# Probe local capabilities before requesting packages to avoid unnecessary changes on working receivers.
+
 # Dependency detection and narrowly scoped Debian/Raspberry Pi OS provisioning.
 # Loading these functions never starts a package manager.
 

@@ -21,6 +21,8 @@
 #                     All rights reserved.
 #
 
+# Run against the extracted candidate so tests exercise the files operators actually receive.
+
 """Exercise the packaged installer offline, without sudo, a network or a service manager."""
 import contextlib
 import fcntl

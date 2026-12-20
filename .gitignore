@@ -21,6 +21,8 @@
 #                     All rights reserved.
 #
 
+# Keep station secrets and generated packages local while tracking the public release pins.
+
 dist/
 __pycache__/
 .DS_Store

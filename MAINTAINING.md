@@ -22,10 +22,13 @@
 #                     All rights reserved.
 #
 -->
+<!-- Keep publication steps in the order enforced by the release script so maintainers verify the source before signing. -->
 
 [IonWings Feeder](README.md) / Maintainers
 
 # Publishing an IonWings Feeder release
+
+Every tracked file needs a plain purpose comment immediately after the IonWings signature. Use a hash comment in source and configuration, an XML comment in SVG and Markdown, and a PNG Comment text chunk immediately after Copyright in screenshots. The build checks these separately from the signature.
 
 The release owner keeps the private Ground Station repository beside this checkout. Only maintainers need that repository. Use Python 3.11+, Git, GnuPG, shasum and GitHub CLI. The publisher requires a clean, GPG-signed main commit and a private destination with immutable releases enabled.
 

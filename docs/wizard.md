@@ -22,6 +22,7 @@
 #                     All rights reserved.
 #
 -->
+<!-- Record the capture version so operators can distinguish older prompts from the current installer. -->
 
 [IonWings Feeder](../README.md) / Terminal walkthrough
 

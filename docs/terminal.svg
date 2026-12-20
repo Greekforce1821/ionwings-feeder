@@ -23,6 +23,7 @@
 #                     All rights reserved.
 #
 ]]></metadata>
+<!-- This navigation graphic opens the walkthrough of actual installer prompts. -->
 <style>
 .compact {display:none}
 @media (max-width:180px) {

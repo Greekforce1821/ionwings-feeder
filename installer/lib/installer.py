@@ -21,6 +21,8 @@
 #                     All rights reserved.
 #
 
+# Keep decoder discovery independent of station credentials so operators can check reception before registration.
+
 """Install the IonWings Station Agent or edit its receiver position.
 
 The wizard never creates a station on the server or requests human account credentials.
@@ -52,7 +54,7 @@ from ionwings_agent.collectors import aircraft
 from ionwings_agent.config import Config, validate_location
 from ionwings_agent import __version__ as AGENT_VERSION
 
-VERSION = "1.0.0-rc.7"
+VERSION = "1.0.0-rc.8"
 ENDPOINT = "https://station.ionwings.gr/api/v1/stations/ingest"
 ACCOUNT = "ionwings-agent"
 UNIT = "ionwings-station-agent.service"

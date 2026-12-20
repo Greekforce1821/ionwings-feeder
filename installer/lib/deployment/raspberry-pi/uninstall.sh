@@ -22,6 +22,8 @@
 #                     All rights reserved.
 #
 
+# Require explicit approval before disabling automatic startup and stopping the running Agent.
+
 # Retain credentials, outbox and application files for deliberate recovery or removal.
 set -eu
 [ "$(id -u)" -eq 0 ] && [ "${1:-}" = --approved ] || { echo 'Usage: sudo sh uninstall.sh --approved' >&2; exit 2; }

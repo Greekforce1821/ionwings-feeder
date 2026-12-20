@@ -22,6 +22,7 @@
 #                     All rights reserved.
 #
 -->
+<!-- Keep the latest download link stable so invited operators always receive the current signed package. -->
 
 ![IonWings Feeder - an airliner climbs over a coastal ADS-B receiver at dusk](docs/feeder.svg)
 

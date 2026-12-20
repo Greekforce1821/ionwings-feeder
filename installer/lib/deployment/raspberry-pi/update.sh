@@ -22,6 +22,8 @@
 #                     All rights reserved.
 #
 
+# Run the trusted verifier in isolated Python mode so local modules cannot override its imports.
+
 # The trusted gate is provisioned separately from release archives.
 set -eu
 exec /usr/bin/python3 -I /usr/local/lib/ionwings/verified_update.py "$@"

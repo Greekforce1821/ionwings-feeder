@@ -21,6 +21,8 @@
 #                     All rights reserved.
 #
 
+# Release checks apply to tracked documentation and artwork as well as the files distributed to receivers.
+
 """Build the approved feeder bundle from a pinned Agent and reviewed installer files."""
 import argparse
 import hashlib
@@ -33,6 +35,7 @@ import subprocess as sp
 import sys
 import tempfile
 import zipfile
+import zlib
 
 ROOT = Path(__file__).resolve().parent
 UPSTREAM = ROOT.parent / "ionwings-ground-station"
@@ -96,7 +99,8 @@ def prepare(version, pin):
         text = file.read_text().replace(pin["installer"], version).replace(pin["agent"], agent)
         file.write_text(text)
     pin.update(installer=version, agent=agent, commit=ref)
-    MANIFEST.write_text(HEADER.decode() + "\n" + "".join(f'{k} = "{v}"\n' for k,v in pin.items()))
+    preamble = MANIFEST.read_text().partition('installer = "')[0]
+    MANIFEST.write_text(preamble + "".join(f'{k} = "{v}"\n' for k,v in pin.items()))
 
 
 def check_header(name, data):
@@ -121,12 +125,37 @@ def check_header(name, data):
     require(data.startswith(HEADER), "Missing IonWings signature in " + name)
 
 
+def check_comment(name, data):
+    """Require a purpose comment separate from the shared copyright notice."""
+    if name.endswith(".png"):
+        # The copyright chunk follows IHDR and the comment follows the copyright chunk.
+        offset = 45 + int.from_bytes(data[33:37], "big")
+        size = int.from_bytes(data[offset:offset + 4], "big")
+        block = data[offset + 4:offset + 8 + size]
+        checksum = data[offset + 8 + size:offset + 12 + size]
+        require(block.startswith(b"tEXtComment\0") and checksum == zlib.crc32(block).to_bytes(4, "big"),
+                "Missing or damaged PNG comment in " + name)
+        note = block.partition(b"\0")[2]
+    else:
+        body = data.partition(HEADER)[2]
+        if name.endswith((".md", ".svg")):
+            end = b"-->" if name.endswith(".md") else b"]]></metadata>"
+            line = body.partition(end)[2].lstrip().partition(b"\n")[0]
+            note = line[4:-3] if line.startswith(b"<!--") and line.endswith(b"-->") else b""
+        else:
+            line = body.lstrip().partition(b"\n")[0]
+            note = line[2:] if line.startswith(b"# ") else b""
+    require(note.strip(), "Missing file comment in " + name)
+
+
 def package(pin):
     """Build a reproducible archive and test its extracted contents before signing."""
     require(hashlib.sha256(HEADER).hexdigest() == HEADER_SHA256, "IonWings signature changed")
     for path in git("ls-files", "-z", repo=ROOT).decode().split("\0"):
         if path:
-            check_header(path, (ROOT / path).read_bytes())
+            data = (ROOT / path).read_bytes()
+            check_header(path, data)
+            check_comment(path, data)
     ref = pin["commit"]
     require(re.fullmatch("[a-f0-9]{40}", ref), "Invalid Agent commit")
     trusted(UPSTREAM, ref)

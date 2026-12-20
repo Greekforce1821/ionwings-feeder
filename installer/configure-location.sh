@@ -22,6 +22,8 @@
 #                     All rights reserved.
 #
 
+# Use the installed Python environment so moving an antenna requires no package installation.
+
 # Edit only the installed Agent's private position; restart only with explicit approval.
 set -eu
 if [ -t 1 ]; then

@@ -22,6 +22,8 @@
 #                     All rights reserved.
 #
 
+# Run receiver checks as the service account so administrator privileges cannot hide decoder access problems.
+
 # Report local health without displaying credentials or authentication headers.
 set -eu
 if [ -t 1 ]; then

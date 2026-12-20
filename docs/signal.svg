@@ -23,6 +23,7 @@
 #                     All rights reserved.
 #
 ]]></metadata>
+<!-- The arrows trace local decoder output through the Agent to the network without implying a direct decoder upload. -->
 <title id="title">From receiver to radar</title>
 <desc id="description">The local decoder writes aircraft.json. The Station Agent on the Pi signs the observations and sends them over HTTPS to IonWings.</desc>
 <style>

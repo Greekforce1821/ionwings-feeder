@@ -22,6 +22,8 @@
 #                     All rights reserved.
 #
 
+# Use the installed editor to validate the position and preserve unrelated private settings.
+
 # Interactively update only the private IonWings Agent configuration.
 set -eu
 exec env PYTHONPATH=/opt/ionwings/station-agent/agent /opt/ionwings/station-agent/venv/bin/python -PB -m ionwings_agent.cli configure-location

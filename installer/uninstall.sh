@@ -22,6 +22,8 @@
 #                     All rights reserved.
 #
 
+# Forward approval to the removal script so invoking this wrapper alone cannot disable the receiver.
+
 # Retain private settings and history when the owner removes the service.
 set -eu
 if [ -t 1 ]; then

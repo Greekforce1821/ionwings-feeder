@@ -23,6 +23,7 @@
 #                     All rights reserved.
 #
 ]]></metadata>
+<!-- Keep the static scene legible when viewers request reduced motion. -->
 <title id="title">IonWings Feeder</title>
 <desc id="description">A twin-engine jet climbs above islands at dusk. On a headland a receiving antenna picks up the aircraft signal.</desc>
 <style>

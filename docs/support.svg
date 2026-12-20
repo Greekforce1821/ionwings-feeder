@@ -23,6 +23,7 @@
 #                     All rights reserved.
 #
 ]]></metadata>
+<!-- This navigation graphic leads to recovery guidance for existing stations. -->
 <style>
 .compact {display:none}
 @media (max-width:180px) {

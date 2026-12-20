@@ -22,10 +22,11 @@
 #                     All rights reserved.
 #
 -->
+<!-- This guide travels inside the ZIP and must remain usable without access to the repository. -->
 
 # IonWings Feeder
 
-**Installation candidate:** 1.0.0-rc.7
+**Installation candidate:** 1.0.0-rc.8
 **Station Agent:** 0.1.4
 **Network:** https://station.ionwings.gr
 
@@ -52,7 +53,7 @@ Use the actual fixed receiver antenna location. Do not copy another station's co
 On your Mac or Linux computer, open Terminal. Execute this command (replace `YOUR_USER` and `YOUR_PI_HOST` with your own SSH username and host):
 
 ```bash
-scp ~/Downloads/ionwings-feeder-v1.0.0-rc.7.zip YOUR_USER@YOUR_PI_HOST:~/
+scp ~/Downloads/ionwings-feeder-v1.0.0-rc.8.zip YOUR_USER@YOUR_PI_HOST:~/
 ```
 
 Connect to your Raspberry Pi. Execute this command:
@@ -73,8 +74,8 @@ Execute these commands:
 
 ```bash
 cd ~
-sha256sum ionwings-feeder-v1.0.0-rc.7.zip
-unzip ionwings-feeder-v1.0.0-rc.7.zip
+sha256sum ionwings-feeder-v1.0.0-rc.8.zip
+unzip ionwings-feeder-v1.0.0-rc.8.zip
 cd ionwings-feeder
 sha256sum -c SHA256SUMS
 ```
@@ -146,7 +147,7 @@ The service starts on boot and restarts after failure with a 15-second delay. It
 
 ## 6. Update your receiver location
 
-From the verified, extracted `ionwings-feeder` directory on the Pi, use a private interactive SSH session. With installer v1.0.0-rc.7 or later and installed Agent 0.1.4, run
+From the verified, extracted `ionwings-feeder` directory on the Pi, use a private interactive SSH session. With installer v1.0.0-rc.8 or later and installed Agent 0.1.4, run
 
 ```sh
 sudo bash install.sh --location

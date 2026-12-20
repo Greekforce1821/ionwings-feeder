@@ -21,6 +21,8 @@
 #                     All rights reserved.
 #
 
+# Restrict persistent writes to the state directory so the Agent can queue reports without modifying its installation.
+
 [Unit]
 Description=IonWings Station Agent
 After=network-online.target
