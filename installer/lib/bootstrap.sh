@@ -81,7 +81,7 @@ check_fresh_before_packages() {
     # No APT changes are made on a Pi with a recognisable existing installation.
     for path in /opt/ionwings/station-agent /etc/ionwings/station-agent /var/lib/ionwings/station-agent /etc/systemd/system/ionwings-station-agent.service; do
         if [ -e "$path" ] || [ -L "$path" ]; then
-            fail "Existing IonWings installation or recovery data found: $path. Use the approved update procedure."; return 1
+            fail "Existing IonWings installation or recovery data found: $path. To move the antenna, run sudo bash install.sh --location. For software, use the approved update procedure."; return 1
         fi
     done
     if command -v getent >/dev/null 2>&1; then

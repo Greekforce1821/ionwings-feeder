@@ -52,7 +52,7 @@ from ionwings_agent.collectors import aircraft
 from ionwings_agent.config import Config, validate_location
 from ionwings_agent import __version__ as AGENT_VERSION
 
-VERSION = "1.0.0-rc.5"
+VERSION = "1.0.0-rc.6"
 ENDPOINT = "https://station.ionwings.gr/api/v1/stations/ingest"
 ACCOUNT = "ionwings-agent"
 UNIT = "ionwings-station-agent.service"
@@ -641,12 +641,71 @@ def run_wizard(plain: bool) -> None:
         os.close(lock_fd)
 
 
+def edit_position() -> None:
+    """Keep the installed Agent responsible for atomic edits and credential preservation."""
+    if CONFIG_PATH.is_symlink() or not CONFIG_PATH.is_file():
+        raise SetupError("Expected a regular installed Agent configuration. Contact your administrator.")
+    before = CONFIG_PATH.read_bytes()
+    current = Config.load(CONFIG_PATH).location or {}
+    step("Use a private terminal. Entries are visible. Ctrl+C cancels before SAVE.", "POSITION")
+    if current:
+        step("Press Enter to keep any existing measurement.", "GUIDE")
+    fields = (
+        ("latitude", "Latitude (-90 to 90, south negative)"),
+        ("longitude", "Longitude (-180 to 180, west negative)"),
+        ("altitude_m", "Antenna altitude (-500 to 10000 metres above mean sea level)"),
+    )
+    values = {}
+    for index, (field, label) in enumerate(fields, 1):
+        while True:
+            raw = input(f"  [ {index}/3 ]  {label} > ").strip()
+            if not raw and field in current:
+                values[field] = current[field]
+                break
+            try:
+                values[field] = coordinate(raw, field)
+                break
+            except ValueError as exc:
+                step(str(exc), "RETRY")
+    changed = [label.split(" (")[0] for field, label in fields if values[field] != current.get(field)]
+    if not changed:
+        step("Nothing changed. No restart requested.", "UNCHANGED")
+        return
+    step("Changing " + ", ".join(changed) + ". Credentials and other feeders stay unchanged.", "REVIEW")
+    if input("  Type SAVE to store the position privately, or Enter to cancel > ").strip() != "SAVE":
+        step("No changes saved.", "CANCELLED")
+        return
+    if CONFIG_PATH.is_symlink() or CONFIG_PATH.read_bytes() != before:
+        raise SetupError("Configuration changed during review. Run the location editor again.")
+    # Pass measurements on stdin only. The installed editor validates again before replacing TOML.
+    editor = ROOT / "deployment/raspberry-pi/configure-location.sh"
+    result = subprocess.run(["/bin/sh", str(editor)], text=True, capture_output=True,
+                            input="".join(f"{values[field]}\n" for field, _ in fields), timeout=30)
+    if result.returncode or Config.load(CONFIG_PATH).location != values:
+        raise SetupError("Could not verify the saved position. Check Agent compatibility before restarting.")
+    step(f"Saved. To apply later run sudo systemctl restart {UNIT}", "SAVED")
+    if input("  Type RESTART to briefly interrupt IonWings now, or Enter to defer > ").strip() != "RESTART":
+        return
+    try:
+        command(["systemctl", "restart", UNIT], quiet=True)
+        command(["systemctl", "is-active", "--quiet", UNIT], quiet=True)
+    except SetupError:
+        raise SetupError("Position saved. Restart unconfirmed. Run sudo bash diagnostics.sh.") from None
+    step("Agent active. Confirm the next receiver report in Ground Station > Stations.", "PENDING")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=f"IonWings Feeder Installer {VERSION} (Agent {AGENT_VERSION})")
     parser.add_argument("--plain", action="store_true", help="Use plain text prompts instead of the full-screen terminal wizard.")
     parser.add_argument("--check", action="store_true", help="Read-only local prerequisites and decoder discovery; no credentials or network requests.")
+    parser.add_argument("--location", action="store_true", help="Edit an installed Agent position.")
     args = parser.parse_args()
     try:
+        if args.location:
+            if args.check or os.geteuid() != 0 or not (sys.stdin.isatty() and sys.stdout.isatty()):
+                raise SetupError("Use sudo bash install.sh --location in a private interactive terminal.")
+            edit_position()
+            return 0
         if args.check:
             paths = preflight(verify_fresh=False)
             if paths:

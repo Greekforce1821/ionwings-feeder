@@ -24,4 +24,4 @@
 
 # Interactively update only the private IonWings Agent configuration.
 set -eu
-exec env PYTHONPATH=/opt/ionwings/station-agent/agent /opt/ionwings/station-agent/venv/bin/python -m ionwings_agent.cli configure-location
+exec env PYTHONPATH=/opt/ionwings/station-agent/agent /opt/ionwings/station-agent/venv/bin/python -PB -m ionwings_agent.cli configure-location

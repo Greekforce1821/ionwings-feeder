@@ -25,7 +25,7 @@
 
 # IonWings Feeder
 
-**Installation candidate:** 1.0.0-rc.5
+**Installation candidate:** 1.0.0-rc.6
 **Station Agent:** 0.1.4
 **Network:** https://station.ionwings.gr
 
@@ -52,7 +52,7 @@ Use the actual fixed receiver antenna location. Do not copy another station's co
 On your Mac or Linux computer, open Terminal. Execute this command (replace `YOUR_USER` and `YOUR_PI_HOST` with your own SSH username and host):
 
 ```bash
-scp ~/Downloads/ionwings-feeder-v1.0.0-rc.5.zip YOUR_USER@YOUR_PI_HOST:~/
+scp ~/Downloads/ionwings-feeder-v1.0.0-rc.6.zip YOUR_USER@YOUR_PI_HOST:~/
 ```
 
 Connect to your Raspberry Pi. Execute this command:
@@ -73,8 +73,8 @@ Execute these commands:
 
 ```bash
 cd ~
-sha256sum ionwings-feeder-v1.0.0-rc.5.zip
-unzip ionwings-feeder-v1.0.0-rc.5.zip
+sha256sum ionwings-feeder-v1.0.0-rc.6.zip
+unzip ionwings-feeder-v1.0.0-rc.6.zip
 cd ionwings-feeder
 sha256sum -c SHA256SUMS
 ```
@@ -142,19 +142,34 @@ The service starts on boot and restarts after failure with a 15-second delay. It
 
 ## 6. Update your receiver location
 
-If your physical receiver moves, execute this command from the extracted installer directory:
+From the verified, extracted `ionwings-feeder` directory on the Pi, use a private interactive SSH session. With installer v1.0.0-rc.6 or later and installed Agent 0.1.4, run
 
-```bash
-sudo bash configure-location.sh
+```sh
+sudo bash install.sh --location
 ```
 
-Enter all three updated values. This uses the Agent 0.1.4 location editor, which preserves the other private settings. When approved, execute this command to apply the updated location:
+This opens the same editor as `sudo bash configure-location.sh`. You do not need new credentials, a reinstall or a reboot. If you deleted the folder, verify and extract the latest private ZIP in a fresh directory first. Skip the new station setup.
 
-```bash
+1. Enter **latitude** in decimal degrees from -90 to 90. South is negative.
+2. Enter **longitude** from -180 to 180. West is negative.
+3. Enter **antenna altitude** in metres above mean sea level from -500 to 10000. Include mounting height.
+
+Use a decimal point. Press **Enter** to keep an existing value. For example, to correct longitude alone, press Enter, type the corrected longitude, then press Enter again. If no position exists, enter all three values. Typed measurements are visible in the terminal. Keep screenshots and session recordings private.
+
+4. Review the changed fields. Type `SAVE` to write the private configuration or press Enter to cancel. An unchanged position skips the write and restart.
+5. Type `RESTART` to briefly restart only the IonWings Agent. Press Enter to defer. A saved change takes effect on the next service start, including a reboot. To apply a deferred change manually, run
+
+```sh
 sudo systemctl restart ionwings-station-agent.service
 ```
 
-No third-party MLAT client or feeder is changed. Confirm the updated position in the administration panel.
+### Confirm the move
+
+Run `sudo bash diagnostics.sh`. Check for an active Agent and recent successful delivery. Ask the administrator to compare the **reported** position and synchronization time in Ground Station > Stations after the next receiver report (normally every 60 seconds). A running service alone cannot confirm synchronization. An administrator override may keep the map pin at the previous position.
+
+If the restart fails, check diagnostics before retrying. To undo a move, enter the previous measurements and save and restart again. This changes the reported antenna position only. Reception range depends on actual observations. Check third-party MLAT and decoder settings separately.
+
+**Older installer folder (rc.5)** - Run `sudo bash configure-location.sh`, enter all three values and restart manually with the command above. That editor saves immediately after validation and has no `SAVE` or `RESTART` prompt.
 
 ## 7. Software updates and optional capabilities
 

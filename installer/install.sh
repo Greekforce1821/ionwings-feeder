@@ -29,6 +29,9 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 . "$ROOT/lib/bootstrap.sh"
+if [ "${1:-}" = --location ] && [ "$#" -eq 1 ]; then
+    exec sh "$ROOT/configure-location.sh"
+fi
 mode=install
 plain=''
 for argument in "$@"; do
@@ -37,6 +40,7 @@ for argument in "$@"; do
             printf '%s\n' '  IONWINGS  /  STATION FEEDER' '  Beyond the horizon. Beyond the data.' '' \
                 '  sudo bash install.sh          Connect a new receiver' \
                 '  sudo bash install.sh --plain  Use line-by-line prompts' \
+                '  sudo bash install.sh --location  Move an existing antenna' \
                 '  bash install.sh --check       Check prerequisites and decoder data' \
                 '  bash install.sh --help        Show this guide' '' \
                 '  Setup can install missing APT dependencies on supported systems.'

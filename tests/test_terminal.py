@@ -34,6 +34,7 @@ import signal
 import struct
 import sys
 import tempfile
+import uuid
 import termios
 import time
 import tomllib
@@ -57,6 +58,45 @@ class TerminalTests(unittest.TestCase):
         sys.path.insert(0, str(cls.lib))
         import installer
         cls.installer = installer
+
+    def test_move_antenna(self):
+        # Redirect only the installed paths in a disposable copy. Use the actual Agent editor.
+        app = self.installer
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            config = root / "config.toml"
+            editor = Path("deployment/raspberry-pi/configure-location.sh")
+            (root / editor).parent.mkdir(parents=True)
+            script = (self.lib / editor).read_text()
+            script = script.replace("/opt/ionwings/station-agent/agent", f'"{self.lib}/agent"')
+            script = script.replace("/opt/ionwings/station-agent/venv/bin/python", f'"{sys.executable}"')
+            (root / editor).write_text(script.rstrip() + f' --config "{config}"\n')
+            initial = dict(latitude=10.5, longitude=20.25, altitude_m=45)
+            secret = os.urandom(32).hex()
+            config.write_text(app.encode_config(str(uuid.uuid4()), str(uuid.uuid4()), secret, root, initial))
+            config.chmod(0o640)
+            original = config.read_bytes()
+            output = io.StringIO()
+            with (patch.object(app, "CONFIG_PATH", config), patch.object(app, "ROOT", root),
+                  patch.object(app, "command") as service, contextlib.redirect_stdout(output)):
+                for answers in (["", "", ""], ["10", "", "", "cancel"]):
+                    with patch("builtins.input", side_effect=answers):
+                        app.edit_position()
+                    self.assertEqual(config.read_bytes(), original)
+                with patch("builtins.input", side_effect=["", "181", "nan", "-22", "", "SAVE", ""]):
+                    app.edit_position()
+                service.assert_not_called()
+                expected = tomllib.loads(original.decode())
+                expected["location"]["longitude"] = -22
+                self.assertEqual(tomllib.loads(config.read_text()), expected)
+                self.assertEqual(config.stat().st_mode & 0o777, 0o640)
+                with patch("builtins.input", side_effect=["-12", "", "50", "SAVE", "RESTART"]):
+                    app.edit_position()
+                self.assertEqual(app.Config.load(config).location, dict(latitude=-12, longitude=-22, altitude_m=50))
+                self.assertEqual([call.args[0] for call in service.call_args_list],
+                                 [["systemctl", "restart", app.UNIT], ["systemctl", "is-active", "--quiet", app.UNIT]])
+                self.assertNotIn(secret, output.getvalue())
+                self.assertIn("PENDING", output.getvalue())
 
     def prompt(self, rows, columns, plain=False, mono=False):
         # Use a controlling PTY so plain mode exercises getpass rather than a pipe.

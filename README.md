@@ -42,7 +42,11 @@ Your Raspberry Pi can share the aircraft it hears with [IonWings Ground Station]
 
 ![The decoder writes aircraft.json. The Station Agent on the Pi sends signed reports to IonWings network radar.](docs/signal.svg)
 
-**Already feeding?** [Check your station](docs/operations.md#station-offline-or-authentication-failed) or [update your antenna position](docs/operations.md#moving-the-antenna). Use the ZIP only for a fresh installation.
+**Already feeding?** [Check your station](docs/operations.md#station-offline-or-authentication-failed) or [update your antenna position](docs/operations.md#moving-the-antenna). From the verified extracted folder, move an existing receiver with the following command. Press Enter to keep any unchanged measurement, then confirm with `SAVE` and `RESTART`.
+
+```sh
+sudo bash install.sh --location
+```
 
 ## Set up a new station
 

@@ -208,7 +208,7 @@ def release(pin, publish):
     git("verify-tag", tag, repo=ROOT)
     require(git("rev-list", "-1", tag, repo=ROOT).decode().strip() == head, "Tag is already in use")
     git("push", "origin", "refs/tags/" + tag, repo=ROOT)
-    notes = (f"Station Agent v{pin['agent']} | Fresh installations only.\n\n"
+    notes = (f"Station Agent v{pin['agent']} | Fresh setup or antenna relocation with `sudo bash install.sh --location`.\n\n"
              f"Download **{zipfile_path.name}** or the identical **ionwings-feeder.zip**. "
              "Use the packaged installer, not the GitHub source archives. "
              "Verify the signed checksums before installation. Obtain credentials privately.\n\n"

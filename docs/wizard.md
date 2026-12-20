@@ -90,3 +90,7 @@ Confirm that the decoder directory is correct and the destination is `station.io
 The **ON AIR** message requires fresh decoder data, an acknowledged Agent transmission and an active service enabled at boot. If the check times out, watch the recovery messages before retrying.
 
 [Confirm the first transmission](../README.md#4-confirm-your-first-transmission) · [Troubleshooting](operations.md)
+
+## Already installed?
+
+Use [the antenna relocation guide](operations.md#moving-the-antenna) to change latitude, longitude or altitude independently with `sudo bash install.sh --location`. The eight setup screens above are for first installation only.
