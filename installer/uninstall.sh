@@ -24,5 +24,9 @@
 
 # Owner-approved service removal, retaining private settings and history for recovery.
 set -eu
+if [ -t 1 ]; then
+    printf '%s\n' '' '  IONWINGS  /  SERVICE REMOVAL' '  -------------------------------------------------------------'
+    printf '%s\n' '  Private settings, Agent files and queued data stay on this Pi.'
+fi
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 exec sh "$ROOT/lib/deployment/raspberry-pi/uninstall.sh" "$@"

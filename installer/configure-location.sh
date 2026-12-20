@@ -24,6 +24,9 @@
 
 # Edit only the installed Agent's private position; restarting the service is a separate approved action.
 set -eu
+if [ -t 1 ]; then
+    printf '%s\n' '' '  IONWINGS  /  ANTENNA POSITION' '  -------------------------------------------------------------'
+fi
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 [ "$(id -u)" -eq 0 ] || { echo '[ IonWings ] Execute: sudo bash configure-location.sh' >&2; exit 1; }
 [ -t 0 ] && [ -t 1 ] || { echo '[ IonWings ] Use an interactive terminal.' >&2; exit 1; }

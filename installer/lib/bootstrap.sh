@@ -25,8 +25,8 @@
 # Dependency detection and narrowly scoped Debian/Raspberry Pi OS provisioning.
 # Sourced by the top-level installer; no package manager runs merely by sourcing it.
 
-say() { printf '[ IonWings ] %s\n' "$*"; }
-fail() { say "$*" >&2; return 1; }
+say() { printf '  [ PREFLIGHT ]  %s\n' "$*"; }
+fail() { printf '  [ STOPPED   ]  %s\n' "$*" >&2; return 1; }
 
 python_ready() {
     command -v python3 >/dev/null 2>&1 || return 1

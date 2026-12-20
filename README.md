@@ -114,7 +114,7 @@ sudo bash install.sh
 
 [![The real IonWings installer welcome prompt with START typed in the terminal](docs/terminal/welcome.png)](docs/wizard.md)
 
-[See all eight terminal screens →](docs/wizard.md) · Captured from installer **v1.0.0-rc.4** with Agent **v0.1.4**. This build is a release candidate.
+[See all eight terminal screens →](docs/wizard.md) · Captured from installer **v1.0.0-rc.5** with Agent **v0.1.4**. This build is a release candidate.
 
 Enter `START` to begin. Follow the [eight prompts](docs/wizard.md), check the decoder directory and type `INSTALL` only when ready to activate. The installer checks dependencies, tests authentication and enables the service at boot.
 

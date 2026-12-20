@@ -24,8 +24,15 @@
 
 # Read-only local health report; never displays configuration or authentication headers.
 set -eu
+if [ -t 1 ]; then
+    printf '%s\n' '' '  IONWINGS  /  STATION DIAGNOSTICS' '  -------------------------------------------------------------'
+fi
 [ "$(id -u)" -eq 0 ] || { echo 'Run: sudo bash diagnostics.sh' >&2; exit 1; }
+if [ -t 1 ]; then printf '\n  %s\n' 'BOOT       /  Automatic startup'; fi
 systemctl is-enabled ionwings-station-agent.service || true
+if [ -t 1 ]; then printf '\n  %s\n' 'SERVICE    /  Station Agent'; fi
 systemctl is-active ionwings-station-agent.service || true
+if [ -t 1 ]; then printf '\n  %s\n' 'RECEIVER   /  Decoder and feeder checks'; fi
 runuser -u ionwings-agent -- env PYTHONPATH=/opt/ionwings/station-agent/agent /opt/ionwings/station-agent/venv/bin/python -m ionwings_agent.cli diagnostics
+if [ -t 1 ]; then printf '\n  %s\n' 'LINK       /  Latest Agent report'; fi
 runuser -u ionwings-agent -- env PYTHONPATH=/opt/ionwings/station-agent/agent /opt/ionwings/station-agent/venv/bin/python -m ionwings_agent.cli status

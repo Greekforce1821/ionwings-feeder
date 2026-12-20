@@ -24,6 +24,9 @@
 
 # Delegate solely to the independently provisioned, trusted upstream 0.1.4 update gate.
 set -eu
+if [ -t 1 ]; then
+    printf '%s\n' '' '  IONWINGS  /  VERIFIED AGENT UPDATE' '  -------------------------------------------------------------'
+fi
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

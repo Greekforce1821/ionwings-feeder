@@ -34,13 +34,21 @@ plain=''
 for argument in "$@"; do
     case "$argument" in
         --help|-h)
-            printf '%s\n' 'Usage: sudo bash install.sh [--plain]' '       bash install.sh --check' '       bash install.sh --help' 'Install missing APT prerequisites automatically, then run the interactive station setup.'
+            printf '%s\n' '  IONWINGS  /  STATION FEEDER' '  Beyond the horizon. Beyond the data.' '' \
+                '  sudo bash install.sh          Connect a new receiver' \
+                '  sudo bash install.sh --plain  Use line-by-line prompts' \
+                '  bash install.sh --check       Check prerequisites and decoder data' \
+                '  bash install.sh --help        Show this guide' '' \
+                '  Setup can install missing APT dependencies on supported systems.'
             exit 0 ;;
         --check) mode=check ;;
         --plain) plain=--plain ;;
         *) fail 'Unknown option. Run bash install.sh --help.'; exit 2 ;;
     esac
 done
+printf '%s\n' '' '  IONWINGS  /  STATION FEEDER                          1090 MHz' \
+    '  -------------------------------------------------------------'
+say 'Checking the operating system and service manager.'
 check_platform || exit 1
 if [ "$mode" = check ]; then
     ensure_dependencies check || exit $?

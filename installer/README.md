@@ -25,7 +25,7 @@
 
 # IonWings Feeder
 
-**Installation candidate:** 1.0.0-rc.4
+**Installation candidate:** 1.0.0-rc.5
 **Station Agent:** 0.1.4
 **Network:** https://station.ionwings.gr
 
@@ -52,7 +52,7 @@ Use the actual fixed receiver antenna location. Do not copy another station's co
 On your Mac or Linux computer, open Terminal. Execute this command (replace `YOUR_USER` and `YOUR_PI_HOST` with your own SSH username and host):
 
 ```bash
-scp ~/Downloads/ionwings-feeder-v1.0.0-rc.4.zip YOUR_USER@YOUR_PI_HOST:~/
+scp ~/Downloads/ionwings-feeder-v1.0.0-rc.5.zip YOUR_USER@YOUR_PI_HOST:~/
 ```
 
 Connect to your Raspberry Pi. Execute this command:
@@ -73,8 +73,8 @@ Execute these commands:
 
 ```bash
 cd ~
-sha256sum ionwings-feeder-v1.0.0-rc.4.zip
-unzip ionwings-feeder-v1.0.0-rc.4.zip
+sha256sum ionwings-feeder-v1.0.0-rc.5.zip
+unzip ionwings-feeder-v1.0.0-rc.5.zip
 cd ionwings-feeder
 sha256sum -c SHA256SUMS
 ```
@@ -108,7 +108,11 @@ All three location values are mandatory. Empty, out-of-range and non-finite numb
 
 The installer verifies readable decoder data and an authenticated signed heartbeat, enables the service on boot and waits for a current runtime acknowledgement from Agent 0.1.4. Confirm the reported position, station identity and aircraft on the website after installation.
 
-If the full-screen wizard does not display correctly in your SSH terminal, execute:
+The progress strip follows all eight prompts. Use Enter to continue and Esc to cancel in full-screen mode. Use an 80 by 24 UTF-8 terminal for the full display. The compact view fits 64 by 18. Smaller terminals start in plain mode, where Ctrl+C cancels.
+
+After approval, follow the three activation stages. The Agent is only reported ON AIR after a fresh runtime acknowledgement, current decoder data and active, enabled service checks.
+
+For line-by-line prompts over SSH, execute:
 
 ```bash
 sudo bash install.sh --plain

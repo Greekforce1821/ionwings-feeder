@@ -57,8 +57,9 @@ done
 python3 -m venv --without-pip "$agent_target/venv"
 runuser -u ionwings-agent -- env PYTHONPATH="$agent_target/agent" "$agent_target/venv/bin/python" -m ionwings_agent.cli validate-config
 runuser -u ionwings-agent -- env PYTHONPATH="$agent_target/agent" "$agent_target/venv/bin/python" -m ionwings_agent.cli test-connection
+printf '%s\n' '  [ 02 / 03   ]  Connection test passed. Starting the Station Agent.'
 install -m 0644 "$agent_root/deployment/raspberry-pi/ionwings-station-agent.service" /etc/systemd/system/ionwings-station-agent.service
 systemctl daemon-reload
 systemctl enable --now ionwings-station-agent.service
 systemctl is-active --quiet ionwings-station-agent.service
-echo 'Agent started. Confirm ingestion and compare existing feeder health with the pre-installation baseline.'
+printf '%s\n' '  [ SERVICE   ]  Agent started. Checking live station reports.'

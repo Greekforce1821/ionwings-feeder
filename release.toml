@@ -21,6 +21,6 @@
 #                     All rights reserved.
 #
 
-installer = "1.0.0-rc.4"
+installer = "1.0.0-rc.5"
 agent = "0.1.4"
 commit = "632fabbeeae6b84e8b331731e6d5d4a6678d8b52"

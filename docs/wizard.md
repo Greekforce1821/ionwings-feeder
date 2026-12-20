@@ -27,11 +27,11 @@
 
 # Inside the installer
 
-These are terminal captures of all eight prompts from the signed **v1.0.0-rc.4** package, with **Agent v0.1.4**. Each prompt ran separately in a local terminal. No station was activated. The secret field shows masking with harmless keystrokes.
+These are terminal captures of all eight prompts from the signed **v1.0.0-rc.5** package, with **Agent v0.1.4**. Each prompt ran separately in a local terminal. No station was activated. The secret field shows masking with harmless keystrokes.
 
 [Start](#1-welcome) · [Credentials](#2-station-uuid) · [Decoder](#5-decoder-directory) · [Antenna](#6-receiver-latitude) · [Activation](#review-and-activate)
 
-Use **Enter** to continue, **Backspace** to edit and **Esc** to cancel in full-screen mode. Use a terminal at least 64 columns wide and 18 rows tall. For plain text, use `sudo bash install.sh --plain` instead.
+Use **Enter** to continue, **Backspace** to edit and **Esc** to cancel in full-screen mode. The eight segments track completed prompts, the current step and what remains. A UTF-8 terminal of 80 columns by 24 rows shows the full IonWings masthead. The compact layout works down to 64 by 18. Smaller terminals switch to plain text at startup. For plain text, use `sudo bash install.sh --plain` instead.
 
 ## 1. Welcome
 
@@ -85,6 +85,8 @@ Enter metres above **mean sea level (MSL)**. Include the antenna's mounting heig
 
 ## Review and activate
 
-Confirm that the decoder directory is correct and the destination is `station.ionwings.gr`. Type `INSTALL` to approve. The installer waits up to 120 seconds for the running service to report a fresh decoder status and an acknowledged transmission.
+Confirm that the decoder directory is correct and the destination is `station.ionwings.gr`. Type `INSTALL` to approve. Setup reports configuration, service startup and verification separately. During a longer wait, the verification line shows elapsed time and the actual service and startup states. The installer waits up to 120 seconds for the running service to report a fresh decoder status and an acknowledged transmission.
+
+The **ON AIR** message requires fresh decoder data, an acknowledged Agent transmission and an active service enabled at boot. If the check times out, watch the recovery messages before retrying.
 
 [Confirm the first transmission](../README.md#4-confirm-your-first-transmission) · [Troubleshooting](operations.md)

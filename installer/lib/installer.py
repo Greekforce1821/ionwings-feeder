@@ -52,7 +52,7 @@ from ionwings_agent.collectors import aircraft
 from ionwings_agent.config import Config, validate_location
 from ionwings_agent import __version__ as AGENT_VERSION
 
-VERSION = "1.0.0-rc.4"
+VERSION = "1.0.0-rc.5"
 ENDPOINT = "https://station.ionwings.gr/api/v1/stations/ingest"
 ACCOUNT = "ionwings-agent"
 UNIT = "ionwings-station-agent.service"
@@ -82,8 +82,8 @@ def command(args: list[str], *, check: bool = True, quiet: bool = False, timeout
         raise SetupError(f"Command failed: {Path(args[0]).name}. Review service and dependency health.") from exc
 
 
-def step(message: str) -> None:
-    print(f"[ IonWings ] {message}", flush=True)
+def step(message: str, phase: str = "SETUP") -> None:
+    print(f"  [ {phase:<9} ]  {message}", flush=True)
 
 
 def safe_uuid(value: str) -> str:
@@ -100,7 +100,7 @@ def safe_uuid(value: str) -> str:
 def safe_secret(value: str) -> str:
     value = value.strip()
     if not re.fullmatch(r"[0-9a-f]{64,4096}", value):
-        raise ValueError("Enter the issued secret: at least 64 lowercase hexadecimal characters.")
+        raise ValueError("Use at least 64 lowercase hexadecimal characters.")
     if value in {"01" * 32, "0" * 64}:
         raise ValueError("Example credentials cannot be used.")
     return value
@@ -110,7 +110,7 @@ def decoder_path(value: str) -> Path:
     """Accept only an absolute directory with fresh, compatible decoder data."""
     p = Path(value.strip())
     if not p.is_absolute() or aircraft(p) is None:
-        raise ValueError("Choose an absolute directory containing current, readable aircraft.json.")
+        raise ValueError("Use an absolute path with a fresh aircraft.json.")
     return p.resolve()
 
 
@@ -128,10 +128,14 @@ def coordinate(value: str, field: str) -> float:
     try:
         number = float(value.strip())
     except ValueError:
-        raise ValueError("Enter a decimal number using a dot, not a comma.") from None
+        raise ValueError("Use a decimal point between digits.") from None
     fixture = {"latitude": 0.0, "longitude": 0.0, "altitude_m": 0.0}
     fixture[field] = number
-    result = validate_location(fixture)
+    try:
+        result = validate_location(fixture)
+    except ValueError:
+        bounds = {"latitude": "-90 to 90", "longitude": "-180 to 180", "altitude_m": "-500 to 10000"}
+        raise ValueError(f"Enter a value from {bounds[field]}.") from None
     assert result is not None
     return result[field]
 
@@ -171,34 +175,68 @@ def write_private_config(path: Path, content: str) -> None:
             os.close(fd)
 
 
+WORDMARK = (
+    "██╗ █████╗ ███╗ ██╗██╗   ██╗██╗███╗ ██╗ █████╗ ██████╗",
+    "██║██╔══██╗████╗██║██║   ██║██║████╗██║██╔═══╝ ██╔═══╝",
+    "██║██║  ██║██╔████║██║█╗ ██║██║██╔████║██║ ███╗██████╗",
+    "██║██║  ██║██║╚███║███╔███╔╝██║██║╚███║██║  ██║╚═══██║",
+    "██║╚█████╔╝██║ ╚██║╚██╝╚██╝ ██║██║ ╚██║╚█████╔╝██████║",
+    "╚═╝ ╚════╝ ╚═╝  ╚═╝ ╚═╝ ╚═╝ ╚═╝╚═╝  ╚═╝ ╚════╝ ╚═════╝",
+)
+
+
 class UI:
-    """Small, dependency-free terminal wizard; masked input via curses or getpass."""
+    """One prompt at a time, with an ASCII fallback for small SSH terminals."""
+
+    phases = ("PREFLIGHT", "IDENTITY", "IDENTITY", "IDENTITY",
+              "RECEIVER", "POSITION", "POSITION", "POSITION")
+
+    @staticmethod
+    def _index(title: str) -> int:
+        return int(title[0]) if re.match(r"^[1-8]/8  ", title) else 0
 
     def __init__(self, plain: bool = False):
-        self.plain = plain
-        if not plain:
+        size = shutil.get_terminal_size((80, 24))
+        self.plain = plain or os.environ.get("TERM", "") in ("", "dumb") or size.columns < 64 or size.lines < 18
+        if not self.plain:
             try:
                 import curses
-                size = shutil.get_terminal_size((80, 24))
-                self.plain = not os.environ.get("TERM") or os.environ.get("TERM") == "dumb" or size.columns < 64 or size.lines < 18
+                curses.setupterm()
+                self.plain = not curses.tigetstr("cup")
             except ImportError:
                 self.plain = True
-
-    def ask(self, title: str, description: str, *, default: str = "", hidden: bool = False) -> str:
+            except curses.error:
+                self.plain = True
         if self.plain:
-            print(f"\n--- {title} ---\n{description}")
+            print(f"\n  IONWINGS   /   GROUND STATION    +    1090 MHz\n"
+                  f"  Feeder {VERSION}     Station Agent {AGENT_VERSION}\n"
+                  "  Beyond the horizon. Beyond the data.")
+
+    def ask(self, title: str, description: str, *, default: str = "", hidden: bool = False,
+            hint: str = "", error: str = "") -> str:
+        if self.plain:
+            import textwrap
+            index = self._index(title)
+            phase = self.phases[index - 1] if index else "ACTIVATION"
+            columns = max(20, min(76, shutil.get_terminal_size().columns - 3))
+            print(f"\n  [ {phase} ]  {title}")
+            print(textwrap.fill(description, columns, initial_indent="  ", subsequent_indent="  "))
+            if hint:
+                print("  " + hint.replace("Esc cancels", "Ctrl+C cancels"))
+            if error:
+                print(f"  [RETRY] {error}")
             if hidden:
                 # Refuse to echo a password if a terminal cannot turn echo off.
                 with warnings.catch_warnings():
                     warnings.simplefilter("error", getpass.GetPassWarning)
                     try:
-                        return getpass.getpass("Secret: ")
+                        return getpass.getpass("  Station Secret (hidden) > ")
                     except getpass.GetPassWarning as exc:
-                        raise SetupError("Cannot securely hide the secret on this terminal.") from exc
-            value = input(f"{title}" + (f" [{default}]" if default else "") + ": ")
+                        raise SetupError("This terminal cannot hide the secret. Reconnect using ssh -t.") from exc
+            value = input("  " + (f"[{default}] " if default else "") + "> ")
             return value or default
         import curses
-        return curses.wrapper(self._draw, title, description, default, hidden)
+        return curses.wrapper(self._draw, title, description, default, hidden, hint, error)
 
     @staticmethod
     def _palette():
@@ -207,56 +245,126 @@ class UI:
             curses.curs_set(0)
         except curses.error:
             pass
-        if curses.has_colors():
+        bold = curses.A_BOLD
+        mono = (bold, bold, bold, curses.A_NORMAL, curses.A_REVERSE, curses.A_REVERSE | bold)
+        if os.environ.get("NO_COLOR") or not curses.has_colors():
+            return mono
+        try:
             curses.start_color()
             curses.use_default_colors()
-            curses.init_pair(1, curses.COLOR_CYAN, -1)
-            curses.init_pair(2, curses.COLOR_GREEN, -1)
-            return curses.color_pair(1) | curses.A_BOLD, curses.color_pair(2) | curses.A_BOLD
-        return curses.A_BOLD, curses.A_BOLD
+            if curses.COLORS >= 256:
+                colors = [(87, 234), (85, 234), (222, 234), (153, 234), (231, 24), (234, 87)]
+                curses.init_pair(7, 231, 234)
+            else:
+                colors = [(curses.COLOR_CYAN, -1), (curses.COLOR_GREEN, -1),
+                          (curses.COLOR_YELLOW, -1), (-1, -1),
+                          (curses.COLOR_WHITE, curses.COLOR_BLUE), (curses.COLOR_BLACK, curses.COLOR_CYAN)]
+            for index, pair in enumerate(colors, 1):
+                curses.init_pair(index, *pair)
+            return tuple(curses.color_pair(i) | (bold if i != 4 else 0) for i in range(1, 7))
+        except curses.error:
+            return mono
 
     @staticmethod
-    def _brand(screen, x: int, width: int, accent) -> None:
+    def _header(screen, palette, rich: bool):
+        """Reserve room for the entry field and navigation before expanding the masthead."""
         import curses
-        screen.addnstr(1, x, "IONWINGS  /  STATION FEEDER", width, accent)
-        screen.addnstr(2, x, "station.ionwings.gr  |  GROUND STATION NETWORK", width, curses.A_BOLD)
-        screen.addnstr(3, x, f"Installer {VERSION}  /  Agent {AGENT_VERSION}", width, curses.A_DIM)
-        screen.addnstr(4, x, "=" * width, width, accent)
+        h, w = screen.getmaxyx()
+        accent, _, gold, muted, _, badge = palette
+        if not os.environ.get("NO_COLOR") and getattr(curses, "COLORS", 0) >= 256 and palette[0] != curses.A_BOLD:
+            try:
+                screen.bkgd(" ", curses.color_pair(7))
+            except curses.error:
+                pass
+        screen.erase()
+        width = min(w - 6, 96)
+        x = (w - width) // 2
+        y = max(0, (h - 25) // 2)
+        screen.addstr(y + 1, x, " IONWINGS ", badge)
+        screen.addstr(y + 1, x + 11, "GROUND STATION  /  FEEDER", accent)
+        band = "ADS-B  /  1090 MHz"
+        screen.addstr(y + 1, x + width - len(band), band, gold)
+        if h >= 24 and width >= 74 and rich:
+            for row, line in enumerate(WORDMARK, y + 3):
+                screen.addstr(row, x, line[:19], curses.A_BOLD)
+                screen.addstr(row, x + 19, line[19:], accent)
+            col = x + width - 18
+            screen.addstr(y + 3, col, "STATION SETUP", gold)
+            screen.addstr(y + 5, col, "Feeder  " + VERSION, muted)
+            screen.addstr(y + 6, col, "Agent   " + AGENT_VERSION, muted)
+            return x, width, y + 10
+        screen.addstr(y + 3, x, f"Feeder {VERSION}   /   Agent {AGENT_VERSION}", muted)
+        return x, width, y + 5
 
     @staticmethod
-    def _draw(screen, title: str, description: str, default: str, hidden: bool) -> str:
+    def _draw(screen, title: str, description: str, default: str, hidden: bool,
+              hint: str = "", error: str = "") -> str:
         import curses
         import textwrap
         screen.keypad(True)
         curses.noecho()
-        accent, _ = UI._palette()
+        palette = UI._palette()
+        accent, good, gold, muted, field, badge = palette
+        rich = screen.encoding.lower().replace("-", "") == "utf8"
         chars = list(default)
         cursor = len(chars)
         pristine = bool(default)
+        index = UI._index(title)
         while True:
             h, w = screen.getmaxyx()
-            screen.erase()
             if h < 18 or w < 64:
-                screen.addnstr(0, 0, "IonWings | Resize to at least 64 x 18; Esc cancels.", max(w-1, 0))
+                screen.erase()
+                screen.addnstr(0, 0, "IonWings | Resize to 64 x 18 or press Esc.", max(w-1, 0))
                 screen.refresh()
                 if screen.get_wch() == "\x1b":
                     raise Cancelled
                 continue
-            width = min(w - 6, 90)
-            x = max(3, (w - width) // 2)
-            UI._brand(screen, x, width, accent)
-            screen.addnstr(6, x, title, width, curses.A_BOLD)
-            lines = textwrap.wrap(description, width)[:5]
-            for i, line in enumerate(lines, start=8):
-                screen.addnstr(i, x, line, width)
-            y = max(13, 9 + len(lines))
-            field_width = width - 4
+            x, width, top = UI._header(screen, palette, rich)
+            phase = UI.phases[index - 1] if index else "ACTIVATION"
+            screen.addstr(top, x, f" {phase} ", badge)
+            bar = (width - 22) // 8
+            for n in range(8):
+                current = n + 1 == index
+                done = not index or n + 1 < index
+                segment = ("━" if rich else "=") if done or current else ("─" if rich else "-")
+                screen.addstr(top, x + 14 + n * bar, segment * (bar - 2) + (("▶" if rich else ">") if current else segment),
+                              good if done else gold if current else muted)
+            count = f"{index}/8" if index else "FINAL"
+            screen.addstr(top, x + width - len(count), count, gold)
+            screen.addstr(top + 2, x, title[5:] if index else title, curses.A_BOLD)
+            lines = textwrap.wrap(description, width)
+            if len(lines) > 3:
+                lines[2] = lines[2][:width - 3] + "..."
+            for i, line in enumerate(lines[:3], top + 3):
+                screen.addstr(i, x, line)
+            y = top + (9 if top + 13 < h else 7)
+            if error:
+                if y - top > 7:
+                    screen.addnstr(y - 2, x, hint, width, accent)
+                screen.addnstr(y - 1, x, "! " + error, width, gold)
+            else:
+                screen.addnstr(y - 1, x, hint, width, accent)
+            field_width = width - 5
             visible = ("*" * len(chars)) if hidden else "".join(chars)
             start = max(0, cursor - field_width + 1)
             part = visible[start:start + field_width]
-            screen.addnstr(y, x, "> " + part.ljust(field_width), width, curses.A_REVERSE)
-            screen.addnstr(y + 2, x, "ENTER Continue   |   ESC Cancel   |   BACKSPACE Edit", width, curses.A_DIM)
-            screen.move(y, x + 2 + min(cursor - start, field_width - 1))
+            screen.addstr(y, x, " > ", badge)
+            screen.addstr(y, x + 3, " " + part.ljust(field_width) + " ", field)
+            screen.addstr(y + 2, x, "ENTER", accent)
+            screen.addstr(y + 2, x + 6, "Confirm" if not index else "Continue", muted)
+            screen.addstr(y + 2, x + 18, "BACKSPACE", accent)
+            screen.addstr(y + 2, x + 28, "Edit", muted)
+            screen.addstr(y + 2, x + 36, "ESC", accent)
+            screen.addstr(y + 2, x + 40, "Cancel", muted)
+            if y + 4 < h:
+                screen.addstr(y + 4, x, "station.ionwings.gr", muted)
+                motto = "Beyond the horizon. Beyond the data."
+                screen.addstr(y + 4, x + width - len(motto), motto, muted)
+            screen.move(y, x + 4 + min(cursor - start, field_width - 1))
+            try:
+                curses.curs_set(1)
+            except curses.error:
+                pass
             screen.refresh()
             k = screen.get_wch()
             if k in ("\n", "\r", curses.KEY_ENTER):
@@ -302,32 +410,37 @@ class UI:
     @staticmethod
     def _finish(screen) -> None:
         import curses
-        accent, good = UI._palette()
+        palette = UI._palette()
+        _, good, _, muted, _, badge = palette
         screen.keypad(True)
-        h, w = screen.getmaxyx()
-        if h < 18 or w < 64:
-            return
-        width = min(w - 6, 90)
-        x = max(3, (w - width) // 2)
-        UI._brand(screen, x, width, accent)
-        screen.addnstr(6, x, "INSTALLATION COMPLETE", width, good)
-        for y, label in enumerate(("Station authentication", "Receiver location configuration saved", "Decoder data available", "Runtime transmission acknowledged", "Systemd service enabled and active", "Automatic startup on reboot"), 8):
-            screen.addnstr(y, x, "[ OK ]", 6, good)
-            screen.addnstr(y, x+8, label, width-8)
-        screen.addnstr(15, x, "Your IonWings feeder is connected.", width, curses.A_BOLD)
-        screen.addnstr(16, x, "Confirm your station and live aircraft at station.ionwings.gr.", width-1)
-        screen.addnstr(18 if h > 19 else 17, x, "Press ENTER to exit", width, curses.A_DIM)
-        screen.refresh()
-        screen.get_wch()
+        while True:
+            h, w = screen.getmaxyx()
+            if h < 18 or w < 64:
+                return
+            x, width, top = UI._header(screen, palette, screen.encoding.lower().replace("-", "") == "utf8")
+            screen.addstr(top, x, " ON AIR ", badge)
+            screen.addstr(top, x + 10, "First Agent transmission acknowledged", good)
+            for y, label in enumerate(("Station authenticated", "Antenna position saved on this Pi",
+                                       "Current decoder data available", "Service active and enabled at boot"), top + 2):
+                screen.addstr(y, x, "[ OK ]", good)
+                screen.addstr(y, x + 8, label)
+            screen.addstr(top + 7, x, "Welcome to the IonWings network.", curses.A_BOLD)
+            screen.addstr(top + 8, x, "Check your station at https://station.ionwings.gr", muted)
+            screen.addstr(top + 10, x, " ENTER ", badge)
+            screen.addstr(top + 10, x + 8, "Return to terminal", muted)
+            screen.refresh()
+            if screen.get_wch() in ("\n", "\r", curses.KEY_ENTER, "\x1b"):
+                return
 
     def validated(self, title: str, description: str, validation, **options):
-        """Re-prompt on invalid input without displaying the rejected value."""
+        """Keep field guidance visible on retries. Never echo a rejected value."""
+        error = ""
         while True:
-            value = self.ask(title, description, **options)
+            value = self.ask(title, description, error=error, **options)
             try:
                 return validation(value)
             except ValueError as exc:
-                description = f"{exc} Retry, or press Esc to cancel."
+                error = str(exc)
 
 
 def check_fresh_install() -> None:
@@ -375,7 +488,9 @@ def preflight(*, verify_fresh: bool = True) -> list[Path]:
 
 def verify_running(timeout: int = 120) -> None:
     """Wait for a fresh decoder status and an acknowledged real runtime transmission."""
-    deadline = time.monotonic() + timeout
+    started = time.monotonic()
+    deadline = started + timeout
+    next_report = started + 10
     while time.monotonic() < deadline:
         enabled = command(["systemctl", "is-enabled", UNIT], check=False, quiet=True).returncode == 0
         active = command(["systemctl", "is-active", UNIT], check=False, quiet=True).returncode == 0
@@ -391,13 +506,19 @@ def verify_running(timeout: int = 120) -> None:
             valid = False
         if enabled and active and valid:
             return
+        if time.monotonic() >= next_report:
+            elapsed = int(time.monotonic() - started)
+            status = "service active" if active else "service not yet active"
+            boot = "boot enabled" if enabled else "boot not yet enabled"
+            step(f"{elapsed}s elapsed  /  {status}  /  {boot}", "VERIFY")
+            next_report = time.monotonic() + 10
         time.sleep(2)
     raise SetupError("No fresh acknowledged runtime transmission within the verification window. Check decoder, clock, credentials and network.")
 
 
 def rollback_new_install() -> bool:
     """Remove only fresh installer-owned resources after stopping the newly created unit."""
-    step("Rolling back this new installation; existing ADS-B feeders are not touched.")
+    step("Stopping the new Agent and removing this installation only.", "RECOVERY")
     try:
         if os.path.lexists(UNIT_PATH):
             command(["systemctl", "disable", "--now", UNIT], quiet=True)
@@ -422,10 +543,10 @@ def rollback_new_install() -> bool:
             pass
         else:
             command(["groupdel", ACCOUNT], quiet=True)
-        step("New station installation rolled back. You may correct the issue and retry.")
+        step("Rollback complete. Correct the issue before retrying.", "RECOVERY")
         return True
     except (SetupError, OSError):
-        step("Rollback incomplete. Do not retry or remove directories blindly. Ask the administrator to inspect the new IonWings unit and private files.")
+        step("Rollback incomplete. Stop here and ask your administrator to inspect the Agent and private files.", "ATTENTION")
         return False
 
 
@@ -469,9 +590,9 @@ def install_new(config_text: str) -> None:
         write_private_config(CONFIG_PATH, config_text)
         if Config.load(CONFIG_PATH).location is None:
             raise SetupError("Receiver coordinates and antenna altitude are required for new installations.")
-        step("Private configuration created. The upstream installer now validates decoder access and the signed server acknowledgement.")
+        step("Private configuration saved. Checking decoder access and authentication.", "01 / 03")
         run_upstream()
-        step("Waiting for the running service to send an acknowledged transmission (up to 120 seconds)...")
+        step("Waiting for the first Agent acknowledgement. Allow up to 120 seconds.", "03 / 03")
         verify_running()
     except (Exception, KeyboardInterrupt):
         rollback_new_install()
@@ -492,31 +613,30 @@ def run_wizard(plain: bool) -> None:
             raise SetupError("Another IonWings installation is running.") from exc
         paths = preflight()
         ui = UI(plain)
-        welcome = ui.ask("1/8  Welcome", "Create your station in the IonWings admin panel first. Have your Station UUID, Key UUID, Secret, receiver coordinates and antenna altitude ready. Existing ADS-B feeders remain unchanged. Type START to continue.")
+        welcome = ui.ask("1/8  Welcome aboard", "Join the IonWings network. Have your station credentials and antenna position ready. Your existing feeders keep their settings.", hint="Type START to begin setup.")
         if welcome.strip().upper() != "START":
             raise Cancelled
-        station = ui.validated("2/8  Station UUID", "Paste the Station ID from the IonWings administration panel. The station name is assigned there.", safe_uuid)
-        key = ui.validated("3/8  Key UUID", "Paste the separate Key ID from the same authorized station credential.", safe_uuid)
-        secret = ui.validated("4/8  Station secret", "Paste the issued secret. It will remain masked and will never appear in a command argument or the installation log.", safe_secret, hidden=True)
-        listed = "; ".join(str(path) for path in paths) or "none found in the standard locations"
-        directory = ui.validated("5/8  Decoder directory", f"Detected: {listed}. Select the current decoder directory or enter a custom absolute path.", decoder_path, default=str(paths[0]) if paths else "")
-        latitude = ui.validated("6/8  Receiver latitude", "Enter the fixed antenna latitude in decimal degrees (-90 to 90). North is positive, south is negative. The location is required and sent privately.", lambda value: coordinate(value, "latitude"))
-        longitude = ui.validated("7/8  Receiver longitude", "Enter the fixed antenna longitude in decimal degrees (-180 to 180). East is positive, west is negative.", lambda value: coordinate(value, "longitude"))
-        altitude = ui.validated("8/8  Antenna altitude (MSL)", "Enter the antenna altitude in metres above mean sea level (-500 to 10000). Include the antenna's mounting height. Do not enter only height above ground.", lambda value: coordinate(value, "altitude_m"))
+        station = ui.validated("2/8  Station UUID", "Which receiver is joining the network? Copy the Station UUID from IonWings Feeder Setup. Your administrator has already named the station.", safe_uuid, hint="Station UUID  /  36 characters including hyphens")
+        key = ui.validated("3/8  Key UUID", "Use the Key UUID issued for this receiver. It must match the Station Secret you will enter next.", safe_uuid, hint="Key UUID  /  Use the key from the same setup panel")
+        secret = ui.validated("4/8  Station Secret", "This secret signs your station's uploads. Paste it directly into the protected field below. Keep it out of commands and support messages.", safe_secret, hidden=True, hint="Protected input  /  Your secret stays hidden")
+        listed = "; ".join(str(path) for path in paths)
+        directory = ui.validated("5/8  Decoder directory", f"Detected: {listed}. Confirm the folder containing aircraft.json or enter a different path." if paths else "No live decoder found in the standard folders. Enter the full path to the folder where your decoder updates aircraft.json.", decoder_path, default=str(paths[0]) if paths else "", hint="Directory only  /  Leave out the filename")
+        latitude = ui.validated("6/8  Receiver latitude", "Where is your antenna? Enter its latitude in decimal degrees. North is positive. South is negative.", lambda value: coordinate(value, "latitude"), hint="Latitude  /  -90 to 90 degrees")
+        longitude = ui.validated("7/8  Receiver longitude", "Enter the antenna longitude in decimal degrees. East is positive. West is negative. Check the sign before continuing.", lambda value: coordinate(value, "longitude"), hint="Longitude  /  -180 to 180 degrees")
+        altitude = ui.validated("8/8  Antenna altitude (MSL)", "Enter the antenna's height above mean sea level. Add the antenna mounting height to the ground elevation at your site.", lambda value: coordinate(value, "altitude_m"), hint="Altitude  /  -500 to 10000 metres MSL")
         location = {"latitude": latitude, "longitude": longitude, "altitude_m": altitude}
-        confirm = ui.ask("Review & activate", f"Decoder: {directory}. Receiver position: configured. Target: station.ionwings.gr. The owner-configured position will be sent privately. Activate the signed service and enable startup on boot. Type INSTALL to approve.")
+        confirm = ui.ask("Review and activate", f"Share signed reports and antenna position with station.ionwings.gr. Enable startup at boot. Decoder: {directory}", hint="Type INSTALL to activate. Esc cancels setup.")
         if confirm.strip().upper() != "INSTALL":
             raise Cancelled
         install_new(encode_config(station, key, secret, directory, location))
-        step("SUCCESS: authenticated runtime transmission, current decoder and enabled/active service verified.")
-        step("Open station.ionwings.gr and confirm the named station, last seen time and live aircraft.")
-        step("After reboot systemd starts the service automatically; no SSH session is required.")
+        step("First transmission acknowledged. Decoder data is current.", "ON AIR")
+        step("Agent active. Automatic startup enabled. You can close SSH.", "VERIFIED")
         try:
             ui.finish()
         except (KeyboardInterrupt, Exception):
             # UI display failure cannot undo or misreport an already verified installation.
             pass
-        step("IonWings installation complete. View your station at https://station.ionwings.gr.")
+        step("Welcome to IonWings. Check your station at https://station.ionwings.gr", "COMPLETE")
     finally:
         os.close(lock_fd)
 
@@ -529,20 +649,23 @@ def main() -> int:
     try:
         if args.check:
             paths = preflight(verify_fresh=False)
-            step("System prerequisites passed. Current decoders: " + (", ".join(map(str, paths)) or "none"))
+            if paths:
+                step("Live decoder data found in " + ", ".join(map(str, paths)), "READY")
+            else:
+                step("No live decoder detected. Check the directory containing aircraft.json.", "ATTENTION")
             return 0 if paths else 2
         signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
         run_wizard(args.plain)
         return 0
     except (Cancelled, KeyboardInterrupt, EOFError):
-        step("Installation cancelled.")
+        step("Setup cancelled. No further steps will run.", "CANCELLED")
         return 2
     except SetupError as exc:
-        step(str(exc))
+        step(str(exc), "STOPPED")
         return 1
     except Exception as exc:
         # Do not print traceback or exception values: TOML parsing errors can contain private text.
-        step(f"Setup failed: {type(exc).__name__}. Check dependencies and terminal size; use --plain if needed.")
+        step(f"Setup failed: {type(exc).__name__}. Check dependencies and terminal size; use --plain if needed.", "STOPPED")
         return 1
 
 

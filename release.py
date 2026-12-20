@@ -182,6 +182,7 @@ def release(pin, publish):
     require(git("branch", "--show-current", repo=ROOT).strip() == b"main", "Use main")
     require(not git("status", "--porcelain", repo=ROOT), "Commit reviewed changes first")
     trusted(ROOT, "HEAD")
+    sp.run([sys.executable, "-B", "tests/test_terminal.py"], check=True)
     head = git("rev-parse", "HEAD", repo=ROOT).decode().strip()
     require(git("ls-remote", "origin", "refs/heads/main", repo=ROOT).decode().split()[0] == head,
             "Push signed main before publishing")
