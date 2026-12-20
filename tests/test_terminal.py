@@ -48,8 +48,10 @@ VERSION = tomllib.loads((ROOT / "release.toml").read_text())["installer"]
 
 
 class TerminalTests(unittest.TestCase):
+    """Exercise packaged setup and maintenance flows without touching a live station."""
     @classmethod
     def setUpClass(cls):
+        """Load the candidate ZIP so missing release files fail the same way as on a Pi."""
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.lib = Path(temp.name) / "ionwings-feeder/lib"
@@ -59,8 +61,44 @@ class TerminalTests(unittest.TestCase):
         import installer
         cls.installer = installer
 
+    def test_live_decoder_gate(self):
+        """Require two advances even when a decoder rewrites the same recent snapshot."""
+        app = self.installer
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(folder)
+            live, frozen, stale, broken, backwards = [root / name for name in
+                                                     ("live", "frozen", "stale", "broken", "backwards")]
+            def publish(path, stamp):
+                """Write a decoder snapshot for a quiet sky at a controlled time."""
+                path.mkdir(exist_ok=True)
+                (path / "aircraft.json").write_text(json.dumps({"now": stamp, "aircraft": []}))
+
+            now = int(time.time())
+            for path in (live, frozen, backwards):
+                publish(path, now)
+            publish(stale, now - 60)
+            broken.mkdir()
+            (broken / "aircraft.json").write_text("{")
+            with patch.object(app.time, "monotonic", side_effect=[0, 0, 1, 15]), \
+                    patch.object(app.time, "sleep") as pause:
+                def refresh(_):
+                    """Advance one decoder while the others stall or move backwards."""
+                    publish(live, now + pause.call_count)
+                    publish(frozen, now)
+                    publish(backwards, now - pause.call_count)
+                pause.side_effect = refresh
+                paths = app.detect_decoders([frozen, stale, broken, backwards, live, live])
+                self.assertEqual(paths, [live.resolve()])
+            with patch.object(app.time, "monotonic", side_effect=[0, 0, 15]), \
+                    patch.object(app.time, "sleep", side_effect=lambda _: publish(live, now + 3)):
+                with self.assertRaises(ValueError):
+                    app.decoder_path(str(live))
+            with self.assertRaises(ValueError):
+                app.decoder_path(str(root))
+
     def test_move_antenna(self):
         # Redirect only the installed paths in a disposable copy. Use the actual Agent editor.
+        """Verify that edits preserve credentials and restart only with explicit consent."""
         app = self.installer
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -100,6 +138,7 @@ class TerminalTests(unittest.TestCase):
 
     def prompt(self, rows, columns, plain=False, mono=False):
         # Use a controlling PTY so plain mode exercises getpass rather than a pipe.
+        """Drive a real terminal and collect screen output to check secret masking."""
         pid, fd = pty.fork()
         if pid == 0:
             try:
@@ -121,6 +160,7 @@ print('RETURNED', flush=True)
         output = bytearray()
 
         def wait_for(token):
+            """Bound the wait for each prompt so a broken terminal cannot stall publication."""
             deadline = time.monotonic() + 5
             while token not in output:
                 self.assertGreater(deadline, time.monotonic(), "Terminal prompt timed out")
@@ -152,6 +192,7 @@ print('RETURNED', flush=True)
                 os.waitpid(pid, 0)
 
     def test_terminal_sizes_and_hidden_input(self):
+        """Check masking across terminal sizes and display modes."""
         for size in [(18, 64), (23, 80), (24, 80), (32, 132), (17, 100), (30, 63)]:
             with self.subTest(size=size):
                 self.prompt(*size)
@@ -159,6 +200,7 @@ print('RETURNED', flush=True)
         self.prompt(24, 80, mono=True)
 
     def test_plain_retry_and_cancel_guidance(self):
+        """Verify that invalid input can be corrected or cancelled in plain mode."""
         log = io.StringIO()
         with contextlib.redirect_stdout(log), patch("builtins.input", side_effect=["NaN", "45", ""]):
             ui = self.installer.UI(True)
@@ -171,6 +213,7 @@ print('RETURNED', flush=True)
         self.assertNotIn("NaN", log.getvalue())
 
     def test_verification_rejects_stale_or_incomplete_reports(self):
+        """Require current runtime evidence before announcing a successful transmission."""
         app = self.installer
         report = dict(agent_version=app.AGENT_VERSION, decoder_available=True,
                       last_success=1000, updated_at=1000)

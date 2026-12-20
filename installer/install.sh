@@ -22,7 +22,7 @@
 #                     All rights reserved.
 #
 
-# One-command IonWings setup: prepare missing prerequisites, then start the secure terminal wizard.
+# Prepare missing prerequisites before starting the interactive wizard.
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 # Use the system Python/OS tools installed by Debian instead of a user's custom PATH.
@@ -62,6 +62,6 @@ fi
 [ -t 0 ] && [ -t 1 ] || { fail 'Execute from an interactive SSH terminal (ssh -t for a remote command).'; exit 1; }
 check_fresh_before_packages || exit 1
 ensure_dependencies install || exit $?
-# Only a fixed non-secret option can be passed; credentials are entered inside the wizard.
+# Only the display mode goes on the command line. The wizard collects credentials privately.
 # shellcheck disable=SC2086
 exec python3 -B "$ROOT/lib/installer.py" $plain

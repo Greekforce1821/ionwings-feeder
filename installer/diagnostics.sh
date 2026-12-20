@@ -22,7 +22,7 @@
 #                     All rights reserved.
 #
 
-# Read-only local health report; never displays configuration or authentication headers.
+# Report local health without displaying credentials or authentication headers.
 set -eu
 if [ -t 1 ]; then
     printf '%s\n' '' '  IONWINGS  /  STATION DIAGNOSTICS' '  -------------------------------------------------------------'

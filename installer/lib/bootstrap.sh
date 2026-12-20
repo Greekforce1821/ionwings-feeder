@@ -23,15 +23,18 @@
 #
 
 # Dependency detection and narrowly scoped Debian/Raspberry Pi OS provisioning.
-# Sourced by the top-level installer; no package manager runs merely by sourcing it.
+# Loading these functions never starts a package manager.
 
+# Label prerequisite progress separately from Agent output.
 say() { printf '  [ PREFLIGHT ]  %s\n' "$*"; }
+# Return failure so callers can stop before changing the host.
 fail() { printf '  [ STOPPED   ]  %s\n' "$*" >&2; return 1; }
 
+# Test the interpreter and modules required by the installed service.
 python_ready() {
     command -v python3 >/dev/null 2>&1 || return 1
     python3 -c 'import sys, sqlite3, ssl, tomllib, venv; assert sys.version_info >= (3,11)' >/dev/null 2>&1 || return 1
-    # Verify the exact no-pip venv used by the existing agent installer.
+    # Verify that the virtual environment works without pip.
     (
         probe=$(mktemp -d "${TMPDIR:-/tmp}/ionwings-venv-check.XXXXXX") || exit 1
         trap 'rm -rf -- "$probe"' EXIT HUP INT TERM
@@ -40,6 +43,7 @@ python_ready() {
     )
 }
 
+# Keep the dependency list unique when several checks need the same package.
 append_package() {
     case " $missing_packages " in
         *" $1 "*) ;;
@@ -47,6 +51,7 @@ append_package() {
     esac
 }
 
+# Translate missing host capabilities into supported package names.
 collect_missing() {
     missing_packages=''
     if ! python_ready; then
@@ -64,12 +69,14 @@ collect_missing() {
     command -v install >/dev/null 2>&1 || append_package coreutils
 }
 
+# Limit automatic package changes to supported Debian systems.
 debian_compatible() {
     # Read OS metadata without evaluating shell statements from it.
     [ -r /etc/os-release ] || return 1
     grep -Eq '^ID="?(debian|raspbian|ubuntu)"?$|^ID_LIKE="?([^" ]+ )*(debian|ubuntu)( [^"]*)?"?$' /etc/os-release
 }
 
+# Require a running service manager before attempting activation.
 check_platform() {
     [ "$(uname -s)" = Linux ] || { fail 'Linux is required.'; return 1; }
     [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1 || {
@@ -77,6 +84,7 @@ check_platform() {
     }
 }
 
+# Protect retained credentials and recovery data before invoking APT.
 check_fresh_before_packages() {
     # No APT changes are made on a Pi with a recognisable existing installation.
     for path in /opt/ionwings/station-agent /etc/ionwings/station-agent /var/lib/ionwings/station-agent /etc/systemd/system/ionwings-station-agent.service; do
@@ -93,6 +101,7 @@ check_fresh_before_packages() {
     [ "$unit_state" = not-found ] || { fail 'Could not verify that the IonWings service is absent. No packages changed.'; return 1; }
 }
 
+# Keep inspection mode free of package changes and verify installed dependencies.
 ensure_dependencies() {
     collect_missing
     if [ -z "$missing_packages" ]; then

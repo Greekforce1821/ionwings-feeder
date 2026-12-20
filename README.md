@@ -53,7 +53,7 @@ sudo bash install.sh --location
 | Have ready | What you need |
 | --- | --- |
 | Raspberry Pi | Raspberry Pi OS or Debian with systemd, internet access, sudo and 200 MiB free on both `/opt` and `/var/lib`. Python 3.11+ must be available. |
-| Decoder | An existing, readable `aircraft.json` that updates continuously. |
+| Decoder | Setup automatically checks that `aircraft.json` is readable and its timestamp advances twice. [Test the decoder](docs/operations.md#no-decoder-found) |
 | Station access | **Station UUID**, **Key UUID** and **Station Secret**, issued privately by your administrator. |
 | Antenna position | Latitude, longitude and altitude in metres above mean sea level, including the mounting height. |
 

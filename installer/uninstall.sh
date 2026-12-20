@@ -22,7 +22,7 @@
 #                     All rights reserved.
 #
 
-# Owner-approved service removal, retaining private settings and history for recovery.
+# Retain private settings and history when the owner removes the service.
 set -eu
 if [ -t 1 ]; then
     printf '%s\n' '' '  IONWINGS  /  SERVICE REMOVAL' '  -------------------------------------------------------------'

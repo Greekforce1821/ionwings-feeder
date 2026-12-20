@@ -25,7 +25,7 @@
 
 # IonWings Feeder
 
-**Installation candidate:** 1.0.0-rc.6
+**Installation candidate:** 1.0.0-rc.7
 **Station Agent:** 0.1.4
 **Network:** https://station.ionwings.gr
 
@@ -52,7 +52,7 @@ Use the actual fixed receiver antenna location. Do not copy another station's co
 On your Mac or Linux computer, open Terminal. Execute this command (replace `YOUR_USER` and `YOUR_PI_HOST` with your own SSH username and host):
 
 ```bash
-scp ~/Downloads/ionwings-feeder-v1.0.0-rc.6.zip YOUR_USER@YOUR_PI_HOST:~/
+scp ~/Downloads/ionwings-feeder-v1.0.0-rc.7.zip YOUR_USER@YOUR_PI_HOST:~/
 ```
 
 Connect to your Raspberry Pi. Execute this command:
@@ -73,8 +73,8 @@ Execute these commands:
 
 ```bash
 cd ~
-sha256sum ionwings-feeder-v1.0.0-rc.6.zip
-unzip ionwings-feeder-v1.0.0-rc.6.zip
+sha256sum ionwings-feeder-v1.0.0-rc.7.zip
+unzip ionwings-feeder-v1.0.0-rc.7.zip
 cd ionwings-feeder
 sha256sum -c SHA256SUMS
 ```
@@ -126,6 +126,10 @@ bash install.sh --check
 
 **Important:** Use this installer only on a new IonWings station. It refuses to overwrite an existing Agent, credentials, service or retained recovery data. Automatic prerequisite installation is supported on Debian-family Linux with APT; Python 3.11+ must be available from the system repositories. If APT fails or the operating system is too old, ask your administrator to resolve the prerequisites.
 
+Setup checks standard folders automatically, tests your selected directory at step 5 and checks again after you type `INSTALL`, before writing configuration. Each check allows 15 seconds for the decoder's `now` timestamp to advance twice. A readable file with a frozen timestamp fails even if the file was just rewritten. An empty `aircraft` list is fine. The Agent account must also be able to read the file during activation.
+
+If the check fails, verify that the decoder is running, the Pi clock is synchronized and the decoder publishes often enough. Do not edit the file to simulate updates.
+
 ## 5. Confirm your station is online
 
 Execute these commands:
@@ -142,7 +146,7 @@ The service starts on boot and restarts after failure with a 15-second delay. It
 
 ## 6. Update your receiver location
 
-From the verified, extracted `ionwings-feeder` directory on the Pi, use a private interactive SSH session. With installer v1.0.0-rc.6 or later and installed Agent 0.1.4, run
+From the verified, extracted `ionwings-feeder` directory on the Pi, use a private interactive SSH session. With installer v1.0.0-rc.7 or later and installed Agent 0.1.4, run
 
 ```sh
 sudo bash install.sh --location

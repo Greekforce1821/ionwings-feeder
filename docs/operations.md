@@ -46,6 +46,10 @@ Run the read-only check. It requires no credentials and makes no network request
 bash install.sh --check
 ```
 
+Setup checks standard folders automatically, tests your selected directory at step 5 and checks again after you type `INSTALL`, before writing configuration. Each check allows 15 seconds for the decoder's `now` timestamp to advance twice. A readable file with a frozen timestamp fails even if the file was just rewritten. An empty `aircraft` list is fine. The Agent account must also be able to read the file during activation.
+
+If the check fails, verify that the decoder is running, the Pi clock is synchronized and the decoder publishes often enough. Do not edit the file to simulate updates.
+
 The installer looks in `/run/dump1090-fa`, `/run/readsb`, `/run/dump1090` and `/run/dump1090-mutability`. Check where your decoder writes its file and whether the modification time advances.
 
 ```sh

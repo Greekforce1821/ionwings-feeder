@@ -22,7 +22,7 @@
 #                     All rights reserved.
 #
 
-# Privileged installation is an owner-approved operation. Existing ADS-B services are untouched.
+# Install only the approved Agent and leave other receiver services untouched.
 set -eu
 # Explicit permissions protect the config; a traversable venv requires a standard umask.
 umask 022

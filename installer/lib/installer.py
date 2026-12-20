@@ -21,10 +21,10 @@
 #                     All rights reserved.
 #
 
-"""Interactive fresh-install wizard for the existing IonWings Station Agent 0.1.4.
+"""Install the IonWings Station Agent or edit its receiver position.
 
-The wizard never creates a server-side station or requests human account credentials.
-It activates an administrator-issued station identity using the existing signed heartbeat.
+The wizard never creates a station on the server or requests human account credentials.
+It activates an station identity issued by an administrator using the existing signed heartbeat.
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ from ionwings_agent.collectors import aircraft
 from ionwings_agent.config import Config, validate_location
 from ionwings_agent import __version__ as AGENT_VERSION
 
-VERSION = "1.0.0-rc.6"
+VERSION = "1.0.0-rc.7"
 ENDPOINT = "https://station.ionwings.gr/api/v1/stations/ingest"
 ACCOUNT = "ionwings-agent"
 UNIT = "ionwings-station-agent.service"
@@ -65,7 +65,7 @@ DECODERS = (Path("/run/dump1090-fa"), Path("/run/readsb"), Path("/run/dump1090")
 
 
 class SetupError(Exception):
-    """An operator-safe error that never contains credentials or HTTP response bodies."""
+    """An error safe to display that never contains credentials or HTTP response bodies."""
 
 
 class Cancelled(Exception):
@@ -83,6 +83,7 @@ def command(args: list[str], *, check: bool = True, quiet: bool = False, timeout
 
 
 def step(message: str, phase: str = "SETUP") -> None:
+    """Keep phase labels consistent when progress is printed outside the wizard."""
     print(f"  [ {phase:<9} ]  {message}", flush=True)
 
 
@@ -98,6 +99,7 @@ def safe_uuid(value: str) -> str:
 
 
 def safe_secret(value: str) -> str:
+    """Reject malformed signing material without including it in error messages."""
     value = value.strip()
     if not re.fullmatch(r"[0-9a-f]{64,4096}", value):
         raise ValueError("Use at least 64 lowercase hexadecimal characters.")
@@ -106,25 +108,58 @@ def safe_secret(value: str) -> str:
     return value
 
 
-def decoder_path(value: str) -> Path:
-    """Accept only an absolute directory with fresh, compatible decoder data."""
-    p = Path(value.strip())
-    if not p.is_absolute() or aircraft(p) is None:
-        raise ValueError("Use an absolute path with a fresh aircraft.json.")
-    return p.resolve()
-
-
 def detect_decoders(candidates=DECODERS) -> list[Path]:
-    """Identify existing decoder JSON without touching the decoder or SDR."""
+    """Observe two successive decoder publications, even when the sky is empty."""
+    pending = {}
+    for candidate in candidates:
+        try:
+            if (candidate / "aircraft.json").is_file():
+                pending[candidate.resolve(strict=True)] = None
+        except (OSError, RuntimeError):
+            continue
+    if not pending:
+        return []
+    step("Watching aircraft.json for two timestamp advances (up to 15 seconds).", "DECODER")
+    deadline = time.monotonic() + 15
+    advances = dict.fromkeys(pending, 0)
     found = []
-    for path in candidates:
-        if aircraft(path) is not None and path.resolve() not in found:
-            found.append(path.resolve())
+    while pending:
+        for path, previous in list(pending.items()):
+            sample = aircraft(path) if (path / "aircraft.json").is_file() else None
+            if sample is None:
+                # A decoder writing in place can briefly leave incomplete JSON.
+                advances[path] = 0
+                pending[path] = None
+                continue
+            stamp = sample["now"]
+            if previous is not None and stamp < previous:
+                advances[path] = 0
+            elif previous is not None and stamp > previous:
+                advances[path] += 1
+            pending[path] = stamp
+            if advances[path] == 2:
+                found.append(path)
+                del pending[path]
+        remaining = deadline - time.monotonic()
+        if not pending or remaining <= 0:
+            break
+        time.sleep(min(0.5, remaining))
     return found
 
 
+def decoder_path(value: str) -> Path:
+    """Apply the same live decoder check to manual paths and discovered defaults."""
+    path = Path(value.strip())
+    if not path.is_absolute() or not (path / "aircraft.json").is_file():
+        raise ValueError("Enter an absolute directory containing aircraft.json.")
+    live = detect_decoders([path])
+    if not live:
+        raise ValueError("No live aircraft.json. Check read access, decoder updates and Pi time.")
+    return live[0]
+
+
 def coordinate(value: str, field: str) -> float:
-    """Use exactly the Agent 0.1.4 receiver-position bounds, never infer a location."""
+    """Use exactly the Agent 0.1.4 receiver position bounds, never infer a location."""
     try:
         number = float(value.strip())
     except ValueError:
@@ -153,7 +188,7 @@ def encode_config(station: str, key: str, secret: str, directory: Path, location
     position = validate_location(location)
     if position is None:
         raise ValueError("A complete receiver location is required for a new IonWings station.")
-    # The top-level keys, including optional decoder/gzip flags, come before [location].
+    # Keep global options before the location table so TOML preserves their scope.
     return "# Private IonWings agent settings. Never share this file.\n" + "\n".join(
         f"{name} = {json.dumps(value, ensure_ascii=False)}" for name, value in values.items()
     ) + "\n\n[location]\n" + "\n".join(
@@ -193,9 +228,11 @@ class UI:
 
     @staticmethod
     def _index(title: str) -> int:
+        """Map numbered prompts to progress segments and reserve zero for review."""
         return int(title[0]) if re.match(r"^[1-8]/8  ", title) else 0
 
     def __init__(self, plain: bool = False):
+        """Choose a display mode that the current terminal can render safely."""
         size = shutil.get_terminal_size((80, 24))
         self.plain = plain or os.environ.get("TERM", "") in ("", "dumb") or size.columns < 64 or size.lines < 18
         if not self.plain:
@@ -214,6 +251,7 @@ class UI:
 
     def ask(self, title: str, description: str, *, default: str = "", hidden: bool = False,
             hint: str = "", error: str = "") -> str:
+        """Collect one response without echoing protected input in either display mode."""
         if self.plain:
             import textwrap
             index = self._index(title)
@@ -240,6 +278,7 @@ class UI:
 
     @staticmethod
     def _palette():
+        """Select readable terminal attributes while respecting monochrome preferences."""
         import curses
         try:
             curses.curs_set(0)
@@ -299,6 +338,7 @@ class UI:
     @staticmethod
     def _draw(screen, title: str, description: str, default: str, hidden: bool,
               hint: str = "", error: str = "") -> str:
+        """Render one prompt and handle keyboard input inside the curses session."""
         import curses
         import textwrap
         screen.keypad(True)
@@ -409,6 +449,7 @@ class UI:
 
     @staticmethod
     def _finish(screen) -> None:
+        """Display the verified activation result while the terminal is still available."""
         import curses
         palette = UI._palette()
         _, good, _, muted, _, badge = palette
@@ -466,7 +507,7 @@ def check_fresh_install() -> None:
 
 
 def preflight(*, verify_fresh: bool = True) -> list[Path]:
-    """Read-only prerequisites; never install packages or alter existing feeder services."""
+    """Inspect prerequisites without installing packages or altering feeder services."""
     if sys.version_info < (3, 11) or sys.platform != "linux":
         raise SetupError("Linux and Python 3.11+ are required.")
     try:
@@ -517,7 +558,7 @@ def verify_running(timeout: int = 120) -> None:
 
 
 def rollback_new_install() -> bool:
-    """Remove only fresh installer-owned resources after stopping the newly created unit."""
+    """Remove only resources created by this installation after stopping the newly created unit."""
     step("Stopping the new Agent and removing this installation only.", "RECOVERY")
     try:
         if os.path.lexists(UNIT_PATH):
@@ -576,13 +617,13 @@ def run_upstream() -> None:
 
 
 def install_new(config_text: str) -> None:
-    """Use the upstream installer only after explicit consent and a second fresh-state check."""
+    """Use the upstream installer only after explicit consent and checking again for existing data."""
     check_fresh_install()
     # This directory did not exist in check_fresh_install; do not overwrite any file.
     try:
         if not CONFIG_DIR.parent.exists():
             CONFIG_DIR.parent.mkdir(mode=0o755)
-            CONFIG_DIR.parent.chmod(0o755)  # root-only writes; account can traverse to private child
+            CONFIG_DIR.parent.chmod(0o755)  # Only root can write here. The Agent needs directory traversal.
         CONFIG_DIR.mkdir(mode=0o750)
     except OSError as exc:
         raise SetupError("Could not create fresh private configuration directory; existing data is untouched.") from exc
@@ -600,6 +641,7 @@ def install_new(config_text: str) -> None:
 
 
 def run_wizard(plain: bool) -> None:
+    """Serialize installation attempts and require explicit consent before activation."""
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         raise SetupError("Use an interactive SSH terminal (ssh -t when running a remote command). Secrets are not accepted through pipes or arguments.")
     if os.geteuid() != 0:
@@ -628,6 +670,9 @@ def run_wizard(plain: bool) -> None:
         confirm = ui.ask("Review and activate", f"Share signed reports and antenna position with station.ionwings.gr. Enable startup at boot. Decoder: {directory}", hint="Type INSTALL to activate. Esc cancels setup.")
         if confirm.strip().upper() != "INSTALL":
             raise Cancelled
+        # Review can last several minutes. Fail before writing anything if the decoder stopped.
+        if not detect_decoders([directory]):
+            raise SetupError("Decoder lost before activation. Check aircraft.json and run bash install.sh --check.")
         install_new(encode_config(station, key, secret, directory, location))
         step("First transmission acknowledged. Decoder data is current.", "ON AIR")
         step("Agent active. Automatic startup enabled. You can close SSH.", "VERIFIED")
@@ -695,6 +740,7 @@ def edit_position() -> None:
 
 
 def main() -> int:
+    """Dispatch checks and interactive operations while keeping private errors off screen."""
     parser = argparse.ArgumentParser(description=f"IonWings Feeder Installer {VERSION} (Agent {AGENT_VERSION})")
     parser.add_argument("--plain", action="store_true", help="Use plain text prompts instead of the full-screen terminal wizard.")
     parser.add_argument("--check", action="store_true", help="Read-only local prerequisites and decoder discovery; no credentials or network requests.")
@@ -711,7 +757,7 @@ def main() -> int:
             if paths:
                 step("Live decoder data found in " + ", ".join(map(str, paths)), "READY")
             else:
-                step("No live decoder detected. Check the directory containing aircraft.json.", "ATTENTION")
+                step("No live aircraft.json in standard folders. Check decoder updates, read access and Pi time.", "ATTENTION")
             return 0 if paths else 2
         signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
         run_wizard(args.plain)

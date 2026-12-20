@@ -55,21 +55,25 @@ DIST = ROOT / "dist"
 
 
 def require(condition, message):
+    """Stop the release before a failed prerequisite can affect published assets."""
     if not condition:
         raise SystemExit(message)
 
 
 def git(*args, repo=UPSTREAM):
+    """Return raw Git output so packaged source bytes retain their original encoding."""
     return sp.check_output(["git", "-C", repo, *args])
 
 
 def trusted(repo, ref):
+    """Require a valid commit signature from the configured primary key."""
     git("verify-commit", ref, repo=repo)
     require(git("log", "-1", "--format=%GP", ref, repo=repo).decode().strip() == KEY,
             "Unrecognized signing key")
 
 
 def current_agent():
+    """Resolve and authenticate the latest upstream revision before comparing pins."""
     git("fetch", "--no-tags", "origin", "main")
     ref = git("rev-parse", "FETCH_HEAD").decode().strip()
     trusted(UPSTREAM, ref)
@@ -77,11 +81,13 @@ def current_agent():
 
 
 def agent_version(ref):
+    """Read the version from the selected revision without executing upstream code."""
     init = git("show", ref + ":" + AGENT + "__init__.py").decode()
     return re.search(r'^__version__ = "(' + VERSION + r')"$', init, re.M)[1]
 
 
 def prepare(version, pin):
+    """Align the installer version and manifest with the verified Agent revision."""
     require(re.fullmatch(VERSION, version) and version != pin["installer"], "Choose a new installer version")
     ref = current_agent()
     agent = agent_version(ref)
@@ -94,7 +100,8 @@ def prepare(version, pin):
 
 
 def check_header(name, data):
-    # Documentation images keep the exact source signature in format-native metadata.
+    # Documentation images keep the exact source signature in metadata supported by each format.
+    """Verify the project signature using the native representation of each file type."""
     if name in {"docs/feeder.svg", "docs/signal.svg", "docs/download.svg", "docs/terminal.svg", "docs/support.svg"}:
         metadata = b"<metadata><![CDATA[\n" + HEADER + b"]]></metadata>"
         require(data.startswith(b"<svg ") and data.partition(b"\n")[2].startswith(metadata),
@@ -115,6 +122,7 @@ def check_header(name, data):
 
 
 def package(pin):
+    """Build a reproducible archive and test its extracted contents before signing."""
     require(hashlib.sha256(HEADER).hexdigest() == HEADER_SHA256, "IonWings signature changed")
     for path in git("ls-files", "-z", repo=ROOT).decode().split("\0"):
         if path:
@@ -168,6 +176,7 @@ def package(pin):
 
 
 def release(pin, publish):
+    """Build locally and publish only after verifying the source and release policy."""
     version = pin["installer"]
     data = package(pin)
     folder = DIST / ("v" + version)
