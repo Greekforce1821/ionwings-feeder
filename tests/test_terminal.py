@@ -35,6 +35,7 @@ import select
 import signal
 import struct
 import sys
+import subprocess
 import tempfile
 import uuid
 import termios
@@ -62,6 +63,42 @@ class TerminalTests(unittest.TestCase):
         sys.path.insert(0, str(cls.lib))
         import installer
         cls.installer = installer
+
+    def test_altinstall(self):
+        """Exercise the packaged shell selector with an old default and a real second Python."""
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve()
+            system = root / "usr/bin/python3"
+            local = root / "usr/local/bin/python3.11"
+            for path in (system, local):
+                path.parent.mkdir(parents=True)
+                path.touch(mode=0o755)
+            system.write_text("#!/bin/sh\necho 'Python 3.7.3 is below 3.11' >&2\nexit 1\n")
+            local.write_text('#!/bin/sh\nexec "$TEST_PYTHON" "$@"\n')
+            # Redirect the absolute Linux paths without changing any system interpreter.
+            script = (self.lib / "bootstrap.sh").read_text().replace("/usr/", str(root) + "/usr/")
+            script += """
+stat() { echo "${TEST_MODE}"; }
+readlink() { printf '%s' "$2"; }
+python_ready || exit 2
+"$agent_python" -IB -m venv --without-pip "$TEST_TARGET"
+"$TEST_TARGET/bin/python" -IB -c 'import ssl, sqlite3, tomllib, sys; print(sys.version.split()[0])'
+"""
+            for mode in ("0:755", "0:775", "1000:755"):
+                result = subprocess.run(["sh", "-eu"], input=script, capture_output=True, text=True,
+                                        env=dict(os.environ, TEST_MODE=mode, TEST_PYTHON=sys.executable,
+                                                 TEST_TARGET=str(root / "venv")))
+                self.assertIn("3.7.3", result.stdout)
+                if mode == "0:755":
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(str(local), result.stdout)
+                    self.assertTrue(result.stdout.strip().endswith(sys.version.split()[0]))
+                else:
+                    self.assertEqual(result.returncode, 2)
+            with patch.object(self.installer.subprocess, "Popen") as process:
+                process.return_value.__enter__.return_value.wait.return_value = 0
+                self.installer.run_upstream()
+                self.assertEqual(process.call_args.args[0][-1], sys.executable)
 
     def test_live_decoder_gate(self):
         """Require two advances even when a decoder rewrites the same recent snapshot."""

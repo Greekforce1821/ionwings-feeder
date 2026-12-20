@@ -26,7 +26,7 @@
 
 # IonWings Feeder
 
-**Installation candidate:** 1.0.0-rc.9
+**Installation candidate:** 1.0.0-rc.10
 **Station Agent:** 0.1.4
 **Network:** https://station.ionwings.gr
 
@@ -53,7 +53,7 @@ Use the actual fixed receiver antenna location. Do not copy another station's co
 On your Mac or Linux computer, open Terminal. Execute this command (replace `YOUR_USER` and `YOUR_PI_HOST` with your own SSH username and host):
 
 ```bash
-scp ~/Downloads/ionwings-feeder-v1.0.0-rc.9.zip YOUR_USER@YOUR_PI_HOST:~/
+scp ~/Downloads/ionwings-feeder-v1.0.0-rc.10.zip YOUR_USER@YOUR_PI_HOST:~/
 ```
 
 Connect to your Raspberry Pi. Execute this command:
@@ -74,13 +74,27 @@ Execute these commands:
 
 ```bash
 cd ~
-sha256sum ionwings-feeder-v1.0.0-rc.9.zip
-unzip ionwings-feeder-v1.0.0-rc.9.zip
+sha256sum ionwings-feeder-v1.0.0-rc.10.zip
+unzip ionwings-feeder-v1.0.0-rc.10.zip
 cd ionwings-feeder
 sha256sum -c SHA256SUMS
 ```
 
 Compare the ZIP SHA-256 with the checksum supplied through an authenticated channel by the IonWings administrator. All internal checksum entries should say `OK`. The internal manifest alone is not a cryptographic release signature. Review the installer before granting sudo access.
+
+## Older Debian and Python altinstall
+
+On Debian 10 Buster, `python3` can still report 3.7.3 after `make altinstall`. Keep the Debian interpreter intact. For a new receiver, prefer a supported Debian or Raspberry Pi OS release. The installer can use an existing Python 3.11 or newer alongside the system Python. This does not upgrade the operating system.
+
+Extract the latest verified release ZIP into a new empty directory. From its `ionwings-feeder` folder, run `bash install.sh --check`. The installer tries the system interpreter first and then numbered binaries in `/usr/bin` and `/usr/local/bin`. Look for `Selected /usr/local/bin/python3.11 (Python 3.11.11)` or another compatible version. The wizard and Agent virtual environment use the selected interpreter. Keep it installed.
+
+If the check fails, inspect the first skipped interpreter message for the local build. The binary must be a regular file owned by root, with no group or world write access to it or its parent directories. Check the compiled modules with
+
+```sh
+/usr/local/bin/python3.11 -IB -c 'import ssl, sqlite3, tomllib, venv, zlib, hashlib; print(ssl.OPENSSL_VERSION, sqlite3.sqlite_version)'
+```
+
+A missing `_ssl` or `_sqlite3` indicates an incomplete build. Ask the administrator to rebuild with the corresponding development libraries or migrate to a supported OS. Never redirect `/usr/bin/python3`. If an Agent already exists, preserve its settings and use the approved update procedure. This ZIP is for fresh setup.
 
 ## 4. Install IonWings Feeder
 
@@ -125,7 +139,7 @@ For a read-only dependency and decoder check (no APT downloads), execute:
 bash install.sh --check
 ```
 
-**Important:** Use this installer only on a new IonWings station. It refuses to overwrite an existing Agent, credentials, service or retained recovery data. Automatic prerequisite installation is supported on Debian-family Linux with APT; Python 3.11+ must be available from the system repositories. If APT fails or the operating system is too old, ask your administrator to resolve the prerequisites.
+**Important:** Use this installer only on a new IonWings station. It refuses to overwrite an existing Agent, credentials, service or retained recovery data. Automatic prerequisite installation is supported on Debian-family Linux with APT; Python 3.11+ must already be installed or available from the system repositories. If APT fails or the operating system is too old, ask your administrator to resolve the prerequisites.
 
 Setup checks standard folders automatically, tests your selected directory at step 5 and checks again after you type `INSTALL`, before writing configuration. Each check allows 15 seconds for the decoder's `now` timestamp to advance twice. A readable file with a frozen timestamp fails even if the file was just rewritten. An empty `aircraft` list is fine. The Agent account must also be able to read the file during activation.
 
@@ -147,7 +161,7 @@ The service starts on boot and restarts after failure with a 15-second delay. It
 
 ## 6. Update your receiver location
 
-From the verified, extracted `ionwings-feeder` directory on the Pi, use a private interactive SSH session. With installer v1.0.0-rc.9 or later and installed Agent 0.1.4, run
+From the verified, extracted `ionwings-feeder` directory on the Pi, use a private interactive SSH session. With installer v1.0.0-rc.10 or later and installed Agent 0.1.4, run
 
 ```sh
 sudo bash install.sh --location

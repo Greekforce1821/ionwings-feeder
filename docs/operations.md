@@ -39,6 +39,20 @@ Start in the extracted `ionwings-feeder` directory. If this Pi already has an Ag
 | Missing `gpg`, `gpgv` or `unzip` | On a supported Debian-based Pi, install the missing verification tools with `sudo apt-get install gnupg gpgv unzip`. |
 | Signature, fingerprint or checksum mismatch | Stop. Confirm the fingerprint privately with your administrator. Download all four files from one release into a new directory and [verify again](../README.md#2-verify-before-installing). |
 
+## Older Debian and Python altinstall
+
+On Debian 10 Buster, `python3` can still report 3.7.3 after `make altinstall`. Keep the Debian interpreter intact. For a new receiver, prefer a supported Debian or Raspberry Pi OS release. The installer can use an existing Python 3.11 or newer alongside the system Python. This does not upgrade the operating system.
+
+Extract the latest verified release ZIP into a new empty directory. From its `ionwings-feeder` folder, run `bash install.sh --check`. The installer tries the system interpreter first and then numbered binaries in `/usr/bin` and `/usr/local/bin`. Look for `Selected /usr/local/bin/python3.11 (Python 3.11.11)` or another compatible version. The wizard and Agent virtual environment use the selected interpreter. Keep it installed.
+
+If the check fails, inspect the first skipped interpreter message for the local build. The binary must be a regular file owned by root, with no group or world write access to it or its parent directories. Check the compiled modules with
+
+```sh
+/usr/local/bin/python3.11 -IB -c 'import ssl, sqlite3, tomllib, venv, zlib, hashlib; print(ssl.OPENSSL_VERSION, sqlite3.sqlite_version)'
+```
+
+A missing `_ssl` or `_sqlite3` indicates an incomplete build. Ask the administrator to rebuild with the corresponding development libraries or migrate to a supported OS. Never redirect `/usr/bin/python3`. If an Agent already exists, preserve its settings and use the approved update procedure. This ZIP is for fresh setup.
+
 ## No decoder found
 
 Run the read-only check. It requires no credentials and makes no network requests.

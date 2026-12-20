@@ -54,7 +54,7 @@ from ionwings_agent.collectors import aircraft
 from ionwings_agent.config import Config, validate_location
 from ionwings_agent import __version__ as AGENT_VERSION
 
-VERSION = "1.0.0-rc.9"
+VERSION = "1.0.0-rc.10"
 ENDPOINT = "https://station.ionwings.gr/api/v1/stations/ingest"
 ACCOUNT = "ionwings-agent"
 UNIT = "ionwings-station-agent.service"
@@ -595,7 +595,7 @@ def rollback_new_install() -> bool:
 
 def run_upstream() -> None:
     """Stop the entire installer process group before attempting rollback on interruption."""
-    args = ["sh", str(ROOT / "deployment/raspberry-pi/install.sh"), "--approved"]
+    args = ["sh", str(ROOT / "deployment/raspberry-pi/install.sh"), "--approved", sys.executable]
     with subprocess.Popen(args, start_new_session=True) as process:
         try:
             if process.wait(timeout=180) != 0:

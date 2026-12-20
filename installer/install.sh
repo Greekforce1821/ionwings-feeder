@@ -58,7 +58,7 @@ say 'Checking the operating system and service manager.'
 check_platform || exit 1
 if [ "$mode" = check ]; then
     ensure_dependencies check || exit $?
-    exec python3 -B "$ROOT/lib/installer.py" --check
+    exec "$agent_python" -IB "$ROOT/lib/installer.py" --check
 fi
 [ "$(id -u)" -eq 0 ] || { fail 'Execute: sudo bash install.sh'; exit 1; }
 [ -t 0 ] && [ -t 1 ] || { fail 'Execute from an interactive SSH terminal (ssh -t for a remote command).'; exit 1; }
@@ -66,4 +66,4 @@ check_fresh_before_packages || exit 1
 ensure_dependencies install || exit $?
 # Only the display mode goes on the command line. The wizard collects credentials privately.
 # shellcheck disable=SC2086
-exec python3 -B "$ROOT/lib/installer.py" $plain
+exec "$agent_python" -IB "$ROOT/lib/installer.py" $plain

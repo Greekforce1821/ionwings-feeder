@@ -250,6 +250,9 @@ def release(pin, publish):
              f"Download **{zipfile_path.name}** or the identical **ionwings-feeder.zip**. "
              "Use the packaged installer, not the GitHub source archives. "
              "Verify the signed checksums before installation. Obtain credentials privately.\n\n"
+             "Older Debian with Python 3.7? Keep the system Python. Setup detects a compatible "
+             "Python 3.11+ installed with altinstall. Extract into a clean folder and run "
+             "`bash install.sh --check` before fresh setup.\n\n"
              f"SHA-256: {digest}\n\nAgent revision: {pin['commit']}")
     if "-rc." in version:
         notes = "Public download. Station credentials require administrator approval.\n\n" + notes

@@ -32,17 +32,58 @@ say() { printf '  [ PREFLIGHT ]  %s\n' "$*"; }
 # Return failure so callers can stop before changing the host.
 fail() { printf '  [ STOPPED   ]  %s\n' "$*" >&2; return 1; }
 
-# Test the interpreter and modules required by the installed service.
-python_ready() {
-    command -v python3 >/dev/null 2>&1 || return 1
-    python3 -c 'import sys, sqlite3, ssl, tomllib, venv; assert sys.version_info >= (3,11)' >/dev/null 2>&1 || return 1
-    # Verify that the virtual environment works without pip.
+# Only consider administrator controlled installations outside the Debian toolchain.
+trusted_python() {
+    [ -x "$1" ] && [ -f "$1" ] || return 1
+    case "$1" in
+        /usr/bin/python3|/usr/bin/python3.[0-9][0-9]) return 0 ;;
+        /usr/local/bin/python3.[0-9][0-9]) ;;
+        *) return 1 ;;
+    esac
+    [ "$(readlink -f "$1")" = "$1" ] || return 1
+    for component in /usr/local /usr/local/bin "$1"; do
+        python_mode=$(stat -c '%u:%a' "$component") || return 1
+        case "$python_mode" in
+            0:*[2367]?|0:*[2367]) return 1 ;;
+            0:*) ;;
+            *) return 1 ;;
+        esac
+    done
+}
+
+# A source build can report a compatible version while missing native modules.
+probe_python() {
+    "$1" -IB -c 'import sys
+if sys.version_info < (3, 11):
+    sys.exit("Python " + sys.version.split()[0] + " is below 3.11")
+import ssl, sqlite3, tomllib, venv, zlib, hashlib
+hashlib.sha256()' || return 1
     (
-        probe=$(mktemp -d "${TMPDIR:-/tmp}/ionwings-venv-check.XXXXXX") || exit 1
+        probe=$(mktemp -d "/tmp/ionwings.XXXXXXXX") || exit 1
         trap 'rm -rf -- "$probe"' EXIT HUP INT TERM
-        python3 -m venv --without-pip "$probe/venv" >/dev/null 2>&1 || exit 1
-        "$probe/venv/bin/python" -c 'import ssl, sqlite3, tomllib' >/dev/null 2>&1
+        "$1" -IB -m venv --without-pip "$probe/venv" || exit 1
+        "$probe/venv/bin/python" -IB -c 'import ssl, sqlite3, tomllib'
     )
+}
+
+# Prefer the system interpreter and fall back to versioned binaries from altinstall.
+python_ready() {
+    agent_python=''
+    for candidate in /usr/bin/python3 /usr/bin/python3.[0-9][0-9] /usr/local/bin/python3.[0-9][0-9]; do
+        [ -x "$candidate" ] || continue
+        if ! trusted_python "$candidate"; then
+            say "Skipping $candidate. Check path ownership and permissions."
+            continue
+        fi
+        if reason=$(probe_python "$candidate" 2>&1); then
+            agent_python=$candidate
+            say "Selected $agent_python ($("$agent_python" -I --version))."
+            return 0
+        fi
+        say "Skipping $candidate. $(printf '%s' "$reason" | tail -n 1)"
+    done
+    say 'Python 3.11 or newer required. Check the build modules above or use a supported Debian release.'
+    return 1
 }
 
 # Keep the dependency list unique when several checks need the same package.
@@ -107,7 +148,7 @@ check_fresh_before_packages() {
 ensure_dependencies() {
     collect_missing
     if [ -z "$missing_packages" ]; then
-        say "Dependencies ready ($(python3 --version 2>&1)). No downloads required."
+        say "Dependencies ready. No downloads required."
         return 0
     fi
     if [ "$1" = check ]; then
@@ -130,5 +171,5 @@ ensure_dependencies() {
         fail "Dependencies still missing or Python is below 3.11: $missing_packages. Use a supported Raspberry Pi OS/Debian release. No IonWings service was installed."
         return 1
     fi
-    say "Dependencies ready ($(python3 --version 2>&1))."
+    say "Dependencies ready."
 }
