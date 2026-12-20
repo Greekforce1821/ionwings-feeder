@@ -94,6 +94,19 @@ def prepare(version, pin):
 
 
 def check_header(name, data):
+    # Documentation images keep the exact source signature in format-native metadata.
+    if name == "docs/feeder.svg":
+        metadata = b"<metadata><![CDATA[\n" + HEADER + b"]]></metadata>"
+        require(data.startswith(b"<svg ") and data.partition(b"\n")[2].startswith(metadata),
+                "Missing IonWings signature in " + name)
+        return
+    if re.fullmatch(r"docs/terminal/[a-z-]+\.png", name):
+        # The copyright text must immediately follow the mandatory PNG header.
+        credit = b"Copyright\0" + HEADER
+        require(data.startswith(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR")
+                and data[33:].startswith(len(credit).to_bytes(4, "big") + b"tEXt" + credit),
+                "Missing IonWings signature in " + name)
+        return
     if data.startswith(b"#!"):
         data = data.partition(b"\n")[2]
     if name.endswith(".md"):

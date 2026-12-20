@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="334" viewBox="0 0 1280 334" role="img" aria-labelledby="name description">
+<metadata><![CDATA[
+#
+#                         __..----~~~~~~~~----..__
+#                   _..-''    __..----------..__  ``-.._
+#               _.-'     _.-''                ``-._   `-._
+#            .-'     _.-'                          `-._   '-.
+#           /__..---'                                  `---..__\
+#
+#
+#       ___ ___  _  _ __        _____ _  _  ___ ___
+#      |_ _/ _ \| \| |\ \      / /_ _| \| |/ __/ __|
+#       | | (_) | .` | \ \ /\ / / | || .` | (_ \__ \
+#      |___\___/|_|\_|  \_/\_/ |___|_|\_|\___|___/
+#
+#
+#              BEYOND THE HORIZON. BEYOND THE DATA.
+#                         THIS IS IONWINGS.
+#
+#                    https://ionwings.gr
+#
+#               Copyright (c) 2026 IonWings.
+#                     All rights reserved.
+#
+]]></metadata>
+<title id="name">IonWings Feeder</title>
+<desc id="description">An aircraft banks northeast over a radar display. ADS-B receiver software for Raspberry Pi.</desc>
+<defs>
+  <linearGradient id="sky" x2="1" y2=".4">
+    <stop stop-color="#081421"/><stop offset=".58" stop-color="#0b2134"/><stop offset="1" stop-color="#10334a"/>
+  </linearGradient>
+  <radialGradient id="scope">
+    <stop stop-color="#12bbcb" stop-opacity=".21"/><stop offset="1" stop-color="#0f99b2" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="sweep" x2=".95" y2=".2">
+    <stop stop-color="#5aede7" stop-opacity="0"/><stop offset="1" stop-color="#54fcef" stop-opacity=".2"/>
+  </linearGradient>
+  <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+    <path d="M0 44V0H44" fill="none" stroke="#77c2db" stroke-opacity=".14"/>
+    <path d="M0 4V0H4" fill="none" stroke="#78b8cf" stroke-opacity=".5"/>
+  </pattern>
+  <linearGradient id="fade"><stop stop-color="#081421"/><stop offset=".78" stop-color="#081421" stop-opacity="0"/></linearGradient>
+  <linearGradient id="trail" x2="1" y2="0"><stop stop-color="#5ef8eb" stop-opacity="0"/><stop offset="1" stop-color="#5ef8eb"/></linearGradient>
+  <clipPath id="edges"><rect width="1280" height="334" rx="18"/></clipPath>
+</defs>
+<g clip-path="url(#edges)">
+  <rect width="1280" height="334" fill="url(#sky)"/>
+  <rect width="1280" height="334" fill="url(#grid)"/>
+  <rect width="1280" height="334" fill="url(#fade)"/>
+  <g transform="translate(986 224)">
+    <circle r="386" fill="url(#scope)"/>
+    <g fill="none" stroke="#79dbe6" stroke-opacity=".32">
+      <circle r="72"/><circle r="144"/><circle r="216"/><circle r="288"/>
+      <circle r="204" stroke-width="6" stroke-dasharray="1 9.6814"/>
+      <circle r="201" stroke-width="12" stroke-dasharray="2 103.24"/>
+      <path d="M-355 0H330 M0-320V160 M-245-245L160 160 M-160 160L260-260" stroke-dasharray="4 6"/>
+    </g>
+    <path d="M0 0L-64-281A288 288 0 0 1 224-181Z" fill="url(#sweep)"/>
+    <path d="M0 0L224-181" stroke="#69ecdb" stroke-width="1.5" opacity=".8"/>
+    <circle r="16" stroke="#52ecd9" fill="#153c4c" stroke-width="2"/><circle r="6" fill="#6ef4df"/>
+  </g>
+  <path d="M560 285C740 279 825 200 884 124Q913 87 949 71" fill="none" stroke="url(#trail)" stroke-width="3"/>
+  <g fill="#7cf6ef">
+    <circle cx="701" cy="263" r="2"/><circle cx="760" cy="239" r="2.5"/><circle cx="814" cy="205" r="3"/>
+  </g>
+  <g transform="translate(946 73) rotate(62) scale(.57)" fill="#b7f1f5">
+    <path d="M0-51Q5-49 5-35V-13L44 14V21L5 9L4 33L17 44V49L0 44L-17 49V44L-4 33L-5 9L-44 21V14L-5-13V-35Q-5-49 0-51"/>
+  </g>
+  <g transform="translate(1126 113) rotate(49) scale(1.34)" fill="#f3feff">
+    <path d="M0-51Q5-49 5-35V-13L44 14V21L5 9L4 33L17 44V49L0 44L-17 49V44L-4 33L-5 9L-44 21V14L-5-13V-35Q-5-49 0-51"/>
+    <path d="M-23 4V-4H-18V5M18 5V-4H23V5"/>
+  </g>
+  <g transform="translate(57 49) scale(1.06)">
+    <path d="M2 28C2 28 8 8 32 4C56 0 62 16 62 16C62 16 50 12 32 16C14 20 2 28 2 28Z" fill="#54e9ec"/>
+    <path d="M8 26C8 26 14 12 32 8C50 4 58 14 58 14C58 14 48 12 32 14C16 16 8 26 8 26Z" fill="white" opacity=".32"/>
+  </g>
+  <g font-family="Menlo,Consolas,monospace" font-size="16" letter-spacing="3" fill="#78e6eb">
+    <text x="146" y="72">GROUND STATION NETWORK</text>
+    <text x="60" y="282" letter-spacing="2">ADS-B  /  RASPBERRY PI  /  1090 MHz</text>
+    <text x="1008" y="262" font-size="13" letter-spacing="1.7">RECEIVER</text>
+  </g>
+  <g font-family="Inter,Helvetica,Arial,sans-serif">
+    <text x="54" y="172" font-weight="700" font-size="86" letter-spacing="-4" fill="#f3f9ff">IonWings <tspan fill="#68e4ed">Feeder</tspan></text>
+    <text x="60" y="219" font-size="26" fill="#c2dbe9">Share aircraft observations from your receiver.</text>
+  </g>
+</g>
+</svg>

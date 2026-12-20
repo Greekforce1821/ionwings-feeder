@@ -23,6 +23,8 @@
 #
 -->
 
+[IonWings Feeder](README.md) / Maintainers
+
 # Publishing an IonWings Feeder release
 
 The release owner keeps the private Ground Station repository beside this checkout. Only maintainers need that repository. Use Python 3.11+, Git, GnuPG, shasum and GitHub CLI. The publisher requires a clean, GPG-signed main commit and a private destination with immutable releases enabled.
@@ -36,3 +38,9 @@ Run `python3 release.py check` after Ground Station changes. It fetches and veri
 5. Check the latest release link from an invited account and synchronize any version-specific instructions in the station application. Keep previous versions for recovery. Never distribute a station secret with the ZIP.
 
 Branch and tag changes are restricted to repository administrators. Keep access invitation-only, Actions disabled and the signing key outside GitHub. Verify signatures independently of GitHub permissions.
+
+## Updating the terminal guide
+
+Use the signed ZIP from the release being documented. Run each interactive prompt in a clean terminal without production credentials or location data. Capture the full prompt before entering a value. Never call the completion screen to simulate a successful installation.
+
+Keep the version caption in [the walkthrough](docs/wizard.md) accurate. The current images use an 82-column, 18-row terminal. PNG files in `docs/terminal` carry the exact IonWings signature as a Copyright text chunk after IHDR. The banner carries it as CDATA inside SVG metadata. The release builder validates these headers and excludes the gallery from the ZIP.
