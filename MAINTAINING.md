@@ -1,0 +1,38 @@
+<!--
+#
+#                         __..----~~~~~~~~----..__
+#                   _..-''    __..----------..__  ``-.._
+#               _.-'     _.-''                ``-._   `-._
+#            .-'     _.-'                          `-._   '-.
+#           /__..---'                                  `---..__\
+#
+#
+#       ___ ___  _  _ __        _____ _  _  ___ ___
+#      |_ _/ _ \| \| |\ \      / /_ _| \| |/ __/ __|
+#       | | (_) | .` | \ \ /\ / / | || .` | (_ \__ \
+#      |___\___/|_|\_|  \_/\_/ |___|_|\_|\___|___/
+#
+#
+#              BEYOND THE HORIZON. BEYOND THE DATA.
+#                         THIS IS IONWINGS.
+#
+#                    https://ionwings.gr
+#
+#               Copyright (c) 2026 IonWings.
+#                     All rights reserved.
+#
+-->
+
+# Publishing an IonWings Feeder release
+
+The release owner keeps the private Ground Station repository beside this checkout. Only maintainers need that repository. Use Python 3.11+, Git, GnuPG, shasum and GitHub CLI. The publisher requires a clean, GPG-signed main commit and a private destination with immutable releases enabled.
+
+Run `python3 release.py check` after Ground Station changes. It fetches and verifies the signed main revision and exits nonzero if the Agent or deployment files differ. Review those differences. The wizard has its own fresh-install scripts and systemd service. Port relevant upstream changes explicitly. Check prompts, update policy, decoder paths, location bounds and administrator instructions when the upstream Agent changes.
+
+1. Run `python3 release.py prepare VERSION` with the next installer version, such as a new release candidate. This updates the manifest, Agent pin, wizard and guide, then builds the package. Review all differences before signing.
+2. Run `python3 release.py build` and run the upstream Agent test suite. The package builder checks signatures, allowed inputs, version labels, possible embedded credentials, shell and Python syntax, archive integrity, internal checksums and non-installing help commands. Test changed installer behavior on an authorized disposable test system.
+3. Commit reviewed files with `git commit -S` and push main. Never commit generated archives, private configuration, credentials or signing keys.
+4. After release approval, run `python3 release.py publish`. The publisher signs the version tag and checksums, publishes the versioned and stable ZIP names, and verifies all downloaded assets. The latest link moves automatically. Do not reuse a version or replace a published package. Check for a draft before retrying an interrupted upload.
+5. Check the latest release link from an invited account and synchronize any version-specific instructions in the station application. Keep previous versions for recovery. Never distribute a station secret with the ZIP.
+
+Branch and tag changes are restricted to repository administrators. Keep access invitation-only, Actions disabled and the signing key outside GitHub. Verify signatures independently of GitHub permissions.
