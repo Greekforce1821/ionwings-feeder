@@ -34,7 +34,7 @@
 
 - Your Station Secret authenticates requests. The Agent stores its configuration in `/etc/ionwings/station-agent/config.toml`. Keep that file and any backups private.
 - The Agent reports the configured antenna location, aircraft observations, receiver statistics, feeder health and limited system telemetry to IonWings over signed HTTPS requests. Confirm the station's location visibility with your administrator.
-- Repository access is separate from station access. Do not forward the ZIP or invitations without authorization. Never commit credentials, coordinates, logs or diagnostic archives.
+- Downloads are public. Only authorized operators receive station credentials. Share the official release link. Never commit credentials, coordinates, logs or diagnostic archives.
 
 ## Verify the release
 

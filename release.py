@@ -227,8 +227,8 @@ def release(pin, publish):
     upstream = current_agent()
     require(not git("diff", "--name-only", pin["commit"], upstream, "--", AGENT, "deployment/raspberry-pi"),
             "Review upstream changes and prepare a new candidate")
-    require(sp.check_output(["gh", "api", f"repos/{REPO}", "--jq", ".private"]).strip() == b"true",
-            "Destination must be private")
+    require(sp.check_output(["gh", "api", f"repos/{REPO}", "--jq", ".visibility"]).strip() == b"public",
+            "Expected the public feeder repository")
     require(sp.check_output(["gh", "api", f"repos/{REPO}/immutable-releases", "--jq", ".enabled"]).strip() == b"true",
             "Enable immutable releases first")
     tag = "v" + version
@@ -252,7 +252,7 @@ def release(pin, publish):
              "Verify the signed checksums before installation. Obtain credentials privately.\n\n"
              f"SHA-256: {digest}\n\nAgent revision: {pin['commit']}")
     if "-rc." in version:
-        notes = "Release candidate for invited operators.\n\n" + notes
+        notes = "Public download. Station credentials require administrator approval.\n\n" + notes
     assets = [zipfile_path, alias, sums, signature, public]
     sp.run(["gh", "release", "create", tag, "--repo", REPO, "--verify-tag", "--latest",
             "--title", "IonWings Feeder " + tag, "--notes", notes, *assets], check=True)

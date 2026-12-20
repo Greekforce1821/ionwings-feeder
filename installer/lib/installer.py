@@ -54,7 +54,7 @@ from ionwings_agent.collectors import aircraft
 from ionwings_agent.config import Config, validate_location
 from ionwings_agent import __version__ as AGENT_VERSION
 
-VERSION = "1.0.0-rc.8"
+VERSION = "1.0.0-rc.9"
 ENDPOINT = "https://station.ionwings.gr/api/v1/stations/ingest"
 ACCOUNT = "ionwings-agent"
 UNIT = "ionwings-station-agent.service"

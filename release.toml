@@ -23,6 +23,6 @@
 
 # The commit pins the exact signed Agent source bundled with this installer version.
 
-installer = "1.0.0-rc.8"
+installer = "1.0.0-rc.9"
 agent = "0.1.4"
 commit = "632fabbeeae6b84e8b331731e6d5d4a6678d8b52"

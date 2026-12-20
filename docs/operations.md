@@ -34,7 +34,7 @@ Start in the extracted `ionwings-feeder` directory. If this Pi already has an Ag
 
 | Symptom | Next step |
 | --- | --- |
-| GitHub returns 404 | Accept the repository invitation and sign in with that GitHub account. Open the [latest release](https://github.com/Greekforce1821/ionwings-feeder/releases/latest). |
+| GitHub returns 404 | No GitHub account is required. Check the URL and open the [latest release](https://github.com/Greekforce1821/ionwings-feeder/releases/latest). |
 | Missing Agent files | Download the **ionwings-feeder.zip** release asset. GitHub's automatic source archives only contain the installer sources. |
 | Missing `gpg`, `gpgv` or `unzip` | On a supported Debian-based Pi, install the missing verification tools with `sudo apt-get install gnupg gpgv unzip`. |
 | Signature, fingerprint or checksum mismatch | Stop. Confirm the fingerprint privately with your administrator. Download all four files from one release into a new directory and [verify again](../README.md#2-verify-before-installing). |
@@ -89,7 +89,7 @@ From the verified, extracted `ionwings-feeder` directory on the Pi, use a privat
 sudo bash install.sh --location
 ```
 
-This opens the same editor as `sudo bash configure-location.sh`. You do not need new credentials, a reinstall or a reboot. If you deleted the folder, verify and extract the latest private ZIP in a fresh directory first. Skip the new station setup.
+This opens the same editor as `sudo bash configure-location.sh`. You do not need new credentials, a reinstall or a reboot. If you deleted the folder, verify and extract the latest signed ZIP in a fresh directory first. Skip the new station setup.
 
 1. Enter **latitude** in decimal degrees from -90 to 90. South is negative.
 2. Enter **longitude** from -180 to 180. West is negative.

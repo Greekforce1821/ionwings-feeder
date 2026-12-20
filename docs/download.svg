@@ -23,7 +23,7 @@
 #                     All rights reserved.
 #
 ]]></metadata>
-<!-- The README supplies the private release destination so this graphic contains no access token. -->
+<!-- The README supplies the public release destination so this graphic contains no access token. -->
 <style>
 .compact {display:none}
 @media (max-width:180px) {

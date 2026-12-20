@@ -30,7 +30,7 @@
 
 Every tracked file needs a plain purpose comment immediately after the IonWings signature. Use a hash comment in source and configuration, an XML comment in SVG and Markdown, and a PNG Comment text chunk immediately after Copyright in screenshots. The build checks these separately from the signature.
 
-The release owner keeps the private Ground Station repository beside this checkout. Only maintainers need that repository. Use Python 3.11+, Git, GnuPG, shasum and GitHub CLI. The publisher requires a clean, GPG-signed main commit and a private destination with immutable releases enabled.
+The release owner keeps the private Ground Station repository beside this checkout. Only maintainers need that repository. Use Python 3.11+, Git, GnuPG, shasum and GitHub CLI. The publisher requires a clean, GPG-signed main commit and a public destination with immutable releases enabled.
 
 Run `python3 release.py check` after Ground Station changes. It fetches and verifies the signed main revision and exits nonzero if the Agent or deployment files differ. Review those differences. The wizard has its own fresh-install scripts and systemd service. Port relevant upstream changes explicitly. Check prompts, update policy, decoder paths, location bounds and administrator instructions when the upstream Agent changes.
 
@@ -38,9 +38,9 @@ Run `python3 release.py check` after Ground Station changes. It fetches and veri
 2. Run `python3 release.py build`, then `python3 -B tests/test_terminal.py` and the upstream Agent test suite. Publishing repeats the terminal checks against the candidate ZIP. The package builder checks signatures, allowed inputs, version labels, possible embedded credentials, shell and Python syntax, archive integrity, internal checksums and non-installing help commands. Test changed installer behavior on an authorized disposable test system.
 3. Commit reviewed files with `git commit -S` and push main. Never commit generated archives, private configuration, credentials or signing keys.
 4. After release approval, run `python3 release.py publish`. The publisher signs the version tag and checksums, publishes the versioned and stable ZIP names, and verifies all downloaded assets. The latest link moves automatically. Do not reuse a version or replace a published package. Check for a draft before retrying an interrupted upload.
-5. Check the latest release link from an invited account and synchronize any version-specific instructions in the station application. Keep previous versions for recovery. Never distribute a station secret with the ZIP.
+5. Check the latest release link without signing in and synchronize any version-specific instructions in the station application. Keep previous versions for recovery. Never distribute a station secret with the ZIP.
 
-Branch and tag changes are restricted to repository administrators. Keep access invitation-only, Actions disabled and the signing key outside GitHub. Verify signatures independently of GitHub permissions.
+Branch and tag changes are restricted to repository administrators. Keep write access restricted to administrators, Actions disabled and the signing key outside GitHub. Verify signatures independently of GitHub permissions.
 
 ## Updating the terminal guide
 

@@ -60,7 +60,7 @@ sudo bash install.sh --location
 
 ### 1. Download the signed package
 
-Sign in with the GitHub account that accepted the invitation. Save these four files from the **same release** in a new directory on the Pi. GitHub's automatic source archives omit the Agent.
+Anyone can download the installer without signing in. Feeding requires administrator approval and private station credentials. The [proprietary license](installer/LICENSE) still applies. Save these four files from the **same release** in a new directory on the Pi. GitHub's automatic source archives omit the Agent.
 
 | File | Purpose |
 | --- | --- |
