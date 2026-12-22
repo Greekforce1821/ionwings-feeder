@@ -54,7 +54,7 @@ from ionwings_agent.collectors import aircraft
 from ionwings_agent.config import Config, validate_location
 from ionwings_agent import __version__ as AGENT_VERSION
 
-VERSION = "1.0.0-rc.10"
+VERSION = "1.0.0-rc.11"
 ENDPOINT = "https://station.ionwings.gr/api/v1/stations/ingest"
 ACCOUNT = "ionwings-agent"
 UNIT = "ionwings-station-agent.service"
@@ -161,7 +161,7 @@ def decoder_path(value: str) -> Path:
 
 
 def coordinate(value: str, field: str) -> float:
-    """Use exactly the Agent 0.1.4 receiver position bounds, never infer a location."""
+    """Use exactly the Agent 0.1.5 receiver position bounds, never infer a location."""
     try:
         number = float(value.strip())
     except ValueError:
@@ -185,6 +185,8 @@ def encode_config(station: str, key: str, secret: str, directory: Path, location
         "snapshot_seconds": 1, "feeder_seconds": 15, "telemetry_seconds": 30,
         "receiver_seconds": 60, "track_seconds": 15, "retention_hours": 24,
         "max_queue_bytes": 33554432, "max_records": 10000,
+        # Additional decoder access requires an explicit local storage decision.
+        "archive_mb": 0, "archive_hours": 24, "history_files": 0,
         "sample_beast": False, "compress_payloads": False,
     }
     position = validate_location(location)

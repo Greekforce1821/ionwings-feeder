@@ -26,13 +26,13 @@
 
 # IonWings Feeder
 
-**Installation candidate:** 1.0.0-rc.10
-**Station Agent:** 0.1.4
+**Installation candidate:** 1.0.0-rc.11
+**Station Agent:** 0.1.5
 **Network:** https://station.ionwings.gr
 
 ## 1. Before you begin
 
-You need a Raspberry Pi running a supported Raspberry Pi OS or Debian release with systemd, a working ADS-B decoder (`dump1090-fa` or `readsb`), Internet access and sudo permission. The IonWings administrator must deploy the compatible 0.1.4 server-side ingestion update first.
+You need a Raspberry Pi running a supported Raspberry Pi OS or Debian release with systemd, a working ADS-B decoder (`dump1090-fa` or `readsb`), Internet access and sudo permission. The IonWings administrator must deploy the compatible 0.1.5 server-side ingestion update first.
 
 Ask the IonWings administrator to create your station and send you these three credentials privately:
 
@@ -53,7 +53,7 @@ Use the actual fixed receiver antenna location. Do not copy another station's co
 On your Mac or Linux computer, open Terminal. Execute this command (replace `YOUR_USER` and `YOUR_PI_HOST` with your own SSH username and host):
 
 ```bash
-scp ~/Downloads/ionwings-feeder-v1.0.0-rc.10.zip YOUR_USER@YOUR_PI_HOST:~/
+scp ~/Downloads/ionwings-feeder-v1.0.0-rc.11.zip YOUR_USER@YOUR_PI_HOST:~/
 ```
 
 Connect to your Raspberry Pi. Execute this command:
@@ -74,8 +74,8 @@ Execute these commands:
 
 ```bash
 cd ~
-sha256sum ionwings-feeder-v1.0.0-rc.10.zip
-unzip ionwings-feeder-v1.0.0-rc.10.zip
+sha256sum ionwings-feeder-v1.0.0-rc.11.zip
+unzip ionwings-feeder-v1.0.0-rc.11.zip
 cd ionwings-feeder
 sha256sum -c SHA256SUMS
 ```
@@ -119,9 +119,9 @@ Follow the **IonWings** installation wizard:
 9. Type `INSTALL` and press Enter to authorize the IonWings configuration, private location reporting and service activation.
 10. Wait for the **INSTALLATION COMPLETE** screen.
 
-All three location values are mandatory. Empty, out-of-range and non-finite numbers are rejected. The service uses the original Agent 0.1.4 signed ingestion protocol at `https://station.ionwings.gr/api/v1/stations/ingest`.
+All three location values are mandatory. Empty, out-of-range and non-finite numbers are rejected. The service uses the original Agent 0.1.5 signed ingestion protocol at `https://station.ionwings.gr/api/v1/stations/ingest`.
 
-The installer verifies readable decoder data and an authenticated signed heartbeat, enables the service on boot and waits for a current runtime acknowledgement from Agent 0.1.4. Confirm the reported position, station identity and aircraft on the website after installation.
+The installer verifies readable decoder data and an authenticated signed heartbeat, enables the service on boot and waits for a current runtime acknowledgement from Agent 0.1.5. Confirm the reported position, station identity and aircraft on the website after installation.
 
 The progress strip follows all eight prompts. Use Enter to continue and Esc to cancel in full-screen mode. Use an 80 by 24 UTF-8 terminal for the full display. The compact view fits 64 by 18. Smaller terminals start in plain mode, where Ctrl+C cancels.
 
@@ -155,13 +155,13 @@ systemctl is-enabled ionwings-station-agent.service
 sudo bash diagnostics.sh
 ```
 
-Expected states: `active`, `enabled`, Agent version `0.1.4`, readable decoder and a recent successful transmission. Open https://station.ionwings.gr and verify your station name, reported location, last communication and live aircraft. An acknowledgement alone does not establish that the map or server location has updated.
+Expected states: `active`, `enabled`, Agent version `0.1.5`, readable decoder and a recent successful transmission. Open https://station.ionwings.gr and verify your station name, reported location, last communication and live aircraft. An acknowledgement alone does not establish that the map or server location has updated.
 
 The service starts on boot and restarts after failure with a 15-second delay. It reconnects after network outages, using the existing bounded SQLite queue. Close the SSH session after validation. The Pi must actually boot after a power outage; no router port forwarding, SSH server access from IonWings, VPN or static public IP is required.
 
 ## 6. Update your receiver location
 
-From the verified, extracted `ionwings-feeder` directory on the Pi, use a private interactive SSH session. With installer v1.0.0-rc.10 or later and installed Agent 0.1.4, run
+From the verified, extracted `ionwings-feeder` directory on the Pi, use a private interactive SSH session. With installer v1.0.0-rc.11 or later and installed Agent 0.1.5, run
 
 ```sh
 sudo bash install.sh --location
@@ -192,11 +192,11 @@ If the restart fails, check diagnostics before retrying. To undo a move, enter t
 
 ## 7. Software updates and optional capabilities
 
-The new Agent 0.1.4 supports a separately authenticated, root-installed signed release update gate. This fresh-installation ZIP does not install or replace that trusted gate or its keyring, and is not an update package.
+The new Agent 0.1.5 supports a separately authenticated, root-installed signed release update gate. This fresh-installation ZIP does not install or replace that trusted gate or its keyring, and is not an update package.
 
 Contact the IonWings administrator before updating. Once the administrator has independently provisioned the trusted gate and verified release key, the `update.sh` wrapper delegates to `/usr/local/lib/ionwings/verified_update.py`. Use only the original signed Agent release archive, its signed SHA-256 manifest and the administrator-approved exact digest. Do not use this fresh-installation ZIP as a release archive. The wrapper fails closed if the trusted gate is missing or unsafe. The separately provisioned gate also supports administrator-approved rollback.
 
-Agent 0.1.4's `sample_beast` and `compress_payloads` capabilities are preserved, but disabled by default. Enable them only after the administrator has verified matching server support. There is no automatic key rotation or unattended code update in this fresh installer.
+Agent 0.1.5's `sample_beast` and `compress_payloads` capabilities are preserved, but disabled by default. Enable them only after the administrator has verified matching server support. There is no automatic key rotation or unattended code update in this fresh installer.
 
 ## 8. Troubleshooting and removal
 
@@ -215,6 +215,10 @@ Removal preserves private settings, installed code and the buffered history for 
 
 Your secret and receiver coordinates are stored in the restricted file `/etc/ionwings/station-agent/config.toml`. The Agent uses the existing signed HTTPS ingestion protocol. It sends ADS-B observations, receiver statistics, the configured receiver position, feeder/service health and limited system telemetry; it does not collect third-party feeder passwords or SSH keys. Proceed only with the station owner's authorization. Expired/revoked keys require administrator-approved replacement.
 
-This is a release candidate. Agent runtime 0.1.4 is unchanged from the supplied source. The installer has been tested offline, but real installation, matching production server ingestion, location acceptance and reboot recovery on the new Raspberry Pi must still be confirmed before treating this as a stable release.
+This is a release candidate. Agent runtime 0.1.5 is unchanged from the supplied source. The installer has been tested offline, but real installation, matching production server ingestion, location acceptance and reboot recovery on the new Raspberry Pi must still be confirmed before treating this as a stable release.
 
 Copyright (c) 2026 IonWings. Authorized distribution only. See `LICENSE`.
+
+## Optional local history
+
+Agent 0.1.5 leaves raw capture and startup history disabled. Existing upgrades retain their configuration. Before enabling either, back up the private configuration and verify free disk space. Set global TOML values before the location section. Set history_files between 0 and 120 for recent decoder history. Set archive_mb to 0 to disable or 8 through 8192 for compressed local Beast recording from localhost port 30005. Set archive_hours from 1 through 168. No raw file is uploaded. Monitor free space and run the agent verify-archive command under its service account. Disabling capture leaves completed files in place. Do not expose decoder ports.

@@ -24,7 +24,7 @@
 
 # Check the complete path to the update verifier because a writable parent could allow replacement of the verifier.
 
-# Delegate solely to the independently provisioned, trusted upstream 0.1.4 update gate.
+# Delegate solely to the independently provisioned, trusted upstream 0.1.5 update gate.
 set -eu
 if [ -t 1 ]; then
     printf '%s\n' '' '  IONWINGS  /  VERIFIED AGENT UPDATE' '  -------------------------------------------------------------'
